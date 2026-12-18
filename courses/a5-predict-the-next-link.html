@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. Predict which accounts will link next with common neighbours, Jaccard and Adamic-Adar, turn a graph into features for any model, and catch the leak that makes a fraud test look better than it is.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Predict the next link, feed the model - learn graph analytics with phoebe">
+<meta property="og:description" content="Session 5 of 6. Predict which accounts will link next with common neighbours, Jaccard and Adamic-Adar, turn a graph into features for any model, and catch the leak that makes a fraud test look better than it is.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/courses/a5-predict-the-next-link.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Predict the next link, feed the model - learn graph analytics with phoebe">
+<meta name="twitter:description" content="Session 5 of 6. Predict which accounts will link next with common neighbours, Jaccard and Adamic-Adar, turn a graph into features for any model, and catch the leak that makes a fraud test look better than it is.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 5 · Predict the next link, feed the model - learn graph analytics with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-graph-analytics-with-phoebe</a> / Session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Graph &amp; Network Analytics · Session 5 of 6</div>
+    <h1>Predict the <span class="accent">next link</span>, feed the model</h1>
+    <p class="sub">Session 4 found the rings you can see today. This session looks one step ahead: which link will appear next, and how graph facts become columns for a model. Then it shows the trap that waits in every graph model: a test that already knows the answer.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Advanced-practical</span>
+      <span class="chip audience">Data analysts and data scientists</span>
+      <span class="chip audience">Light code, or paper</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Link prediction, graph features, and the leakage trap</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your feature list</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">The example is still <strong>Quillwork, a constructed second-hand marketplace</strong>: 400 seller accounts, 36 of them in six fraud rings, so the <strong>base rate</strong> (how much fraud there is at all) is 9%. Each account is a <strong>node</strong>, and a <strong>link</strong> (an edge) joins two accounts that share a device or a payout account. The <strong>degree</strong> of a node is how many links it has. A <strong>connected group</strong> holds every account you can reach through links, and a <strong>community</strong> is a group with many links inside and few going out. <strong>Precision</strong> is how much of a list is fraud, and <strong>recall</strong> is how much of all the fraud is on the list. Quillwork and every result on this page are constructed. The NetworkX documentation and the research quotes are real, read on 18 December 2026.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> A feature list for your own model, each feature marked with when it is known, and a leakage check: how you split the test, and which feature might already know the answer.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers link prediction</span>
+      <h2>Guess the next link from the neighbours</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Two accounts that share many neighbours often end up linked themselves. Link prediction turns that into a score for every pair of accounts that is not yet linked. You then check the pairs at the top, the same way you check a queue.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: two accounts with three shared neighbours and a dashed line between them for the predicted link. One shared neighbour has two more links of its own and counts less. A new account with no links stands apart. Right: a bar chart. When 54 of 430 links are hidden, 49 of the top 54 pairs by Adamic-Adar are the hidden links, 91%. A random pair is right 0.068% of the time.">
+        <defs>
+          <filter id="a5aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5aA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a5aB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a5aH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a5aL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a5aN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a5aS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+          .a5aV { font: 800 18px Inter, sans-serif; fill: #1E3A8A; }
+        </style>
+        <g filter="url(#a5aSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M89.7 163.0 L200.3 83.0" fill="none"/>
+          <path d="M91.3 166.0 L198.7 128.0" fill="none"/>
+          <path d="M90.9 175.0 L199.1 225.0" fill="none"/>
+          <path d="M330.3 163.0 L219.7 83.0" fill="none"/>
+          <path d="M328.7 166.0 L221.3 128.0" fill="none"/>
+          <path d="M329.1 175.0 L220.9 225.0" fill="none"/>
+          <path d="M200.5 237.3 L159.5 268.7" fill="none"/>
+          <path d="M206.8 241.6 L197.2 276.4" fill="none"/>
+          <circle cx="80" cy="170" r="9" fill="#CFF4F8"/>
+          <circle cx="340" cy="170" r="9" fill="#CFF4F8"/>
+          <circle cx="210" cy="76" r="9" fill="#DBE6FB"/>
+          <circle cx="210" cy="124" r="9" fill="#DBE6FB"/>
+          <circle cx="210" cy="230" r="9" fill="#DBE6FB"/>
+          <circle cx="150" cy="276" r="9" fill="#DBE6FB"/>
+          <circle cx="194" cy="288" r="9" fill="#DBE6FB"/>
+          <path d="M94 170 L326 170" fill="none" stroke-dasharray="6 5"/>
+          <circle cx="390" cy="76" r="9" fill="#FEF2F2"/>
+          <path d="M450 40 L450 300" fill="none" stroke-dasharray="6 5"/>
+          <rect x="490" y="88" width="273" height="30" rx="6" fill="#CFF4F8"/>
+          <rect x="490" y="198" width="4" height="30" rx="6" fill="#DBE6FB"/>
+        </g>
+        <text class="a5aB" x="30" y="30">SHARED NEIGHBOURS SUGGEST A LINK</text>
+        <text class="a5aS" x="80" y="198" text-anchor="middle">account A</text>
+        <text class="a5aS" x="340" y="198" text-anchor="middle">account B</text>
+        <text class="a5aA" x="210" y="190" text-anchor="middle">predicted link</text>
+        <text class="a5aS" x="232" y="266">busy neighbour:</text>
+        <text class="a5aS" x="232" y="282">counts less</text>
+        <text class="a5aS" x="390" y="104" text-anchor="middle">new account</text>
+        <text class="a5aS" x="390" y="120" text-anchor="middle">scores 0 with all</text>
+        <text class="a5aH" x="480" y="30">HIDE 54 OF 430 LINKS, THEN GUESS THEM</text>
+        <text class="a5aL" x="490" y="76">Adamic-Adar, top 54 pairs</text>
+        <text class="a5aS" x="490" y="140">49 of 54 are the hidden links: 91%</text>
+        <text class="a5aL" x="490" y="186">A random unlinked pair</text>
+        <text class="a5aV" x="506" y="220">0.068%</text>
+        <text class="a5aS" x="490" y="250">54 hidden among 79,424 unlinked pairs</text>
+        <text class="a5aN" x="30" y="322">Constructed. Device and payout links. Only 163 of the 79,424 unlinked pairs score above zero.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - shared neighbours find the hidden links, but not around a new account</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Three scores in plain words<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Score</th><th>In plain words</th><th>NetworkX</th></tr></thead>
+          <tbody>
+            <tr><td>Common neighbours</td><td>How many neighbours the two accounts share</td><td><code>nx.common_neighbors(G, u, v)</code>: "Returns the common neighbors of two nodes in a graph."</td></tr>
+            <tr><td>Jaccard</td><td>Shared neighbours divided by all the neighbours either account has</td><td><code>nx.jaccard_coefficient(G)</code>: "Compute the Jaccard coefficient of all node pairs in ebunch."</td></tr>
+            <tr><td>Adamic-Adar</td><td>Shared neighbours again, but a shared neighbour with few links counts more than a busy one</td><td><code>nx.adamic_adar_index(G)</code>: "If ebunch is None then all nonexistent edges in the graph will be used."</td></tr>
+          </tbody>
+        </table><p>A shared neighbour with many links, such as the library computer's users, says little about any one pair. Adamic-Adar gives it less weight. That matches what you learned about public places in session 4.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>How Quillwork tested it<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The device and payout graph has 430 links among 400 accounts. We hid one link in ten, 54 links, and scored the 79,424 pairs that were left unlinked. Of the top 54 pairs by Adamic-Adar, 49 were the hidden links: 91%. A pair picked at random would be one of the hidden links 0.068% of the time.</p><p>It is easy here because shared things make tight groups. When six accounts share one payout account, every pair among them is linked, so a missing link inside the group stands out. It fails where you most want it: a new account with no links yet scores zero with every account.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Which score is best?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>People disagree here.</strong> Liben-Nowell and Kleinberg compared many scores on networks of scientists who write papers together. They found "There is no single clear winner among the techniques", and "Some of the very simple measures also perform surprisingly well, including common neighbors and the Adamic/Adar measure."</p><p>Yang, Lichtenwalter and Chawla later argued that the way such scores are usually tested is flawed, mainly through random test splits and the wrong plots under imbalance. Part 3 shows what that means. So try two or three simple scores on your own data, and trust the test design more than the name of the score.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Who will write a paper together?</strong> In 2004, David Liben-Nowell and Jon Kleinberg took networks of physicists who had written papers together. They hid the later years and asked each score to guess which new pairs would write together next, against a random guess. Many clever scores took part. Their finding was modest: "There is no single clear winner among the techniques", and simple scores such as common neighbours did well.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers graph features</span>
+      <h2>Graph facts become columns for a model</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">You do not need a graph model to use a graph. You can turn what the graph knows about each account into ordinary columns, and feed them to the model you already use, next to the columns you already have.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A flow. One account in a small graph gives four graph features: degree, connected group size, community size, links to known fraud. The account table gives ordinary features such as account age, sales and refunds. Both feed any model, which gives one score per account.">
+        <defs>
+          <filter id="a5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5bH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a5bI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a5bS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+          .a5bW { font: 800 12px Inter, sans-serif; fill: #FFFFFF; }
+        </style>
+        <g filter="url(#a5bSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M100.6 102.5 L69.4 77.5" fill="none"/>
+          <path d="M119.0 102.1 L151.0 73.9" fill="none"/>
+          <path d="M121.0 114.8 L167.0 135.2" fill="none"/>
+          <path d="M101.5 118.5 L74.5 145.5" fill="none"/>
+          <path d="M72.0 69.5 L148.0 66.5" fill="none"/>
+          <path d="M166.1 141.5 L77.9 152.5" fill="none"/>
+          <circle cx="110" cy="110" r="9" fill="#CFF4F8"/>
+          <circle cx="60" cy="70" r="9" fill="#DBE6FB"/>
+          <circle cx="160" cy="66" r="9" fill="#DBE6FB"/>
+          <circle cx="178" cy="140" r="9" fill="#DBE6FB"/>
+          <circle cx="66" cy="154" r="9" fill="#DBE6FB"/>
+          <path d="M204 110 L242 110" marker-end="url(#a5bAr)"/>
+          <rect x="248" y="50" width="250" height="112" rx="10" fill="#CFF4F8"/>
+          <path d="M90 214 L130 214 L146 230 L146 286 L90 286 Z" fill="#DBE6FB"/><path d="M130 214 L130 230 L146 230"/><path d="M102 244 L134 244" stroke="#4A5672" stroke-width="1.4"/><path d="M102 257 L120 257" stroke="#4A5672" stroke-width="1.4"/><path d="M102 270 L134 270" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M170 250 L242 250" marker-end="url(#a5bAr)"/>
+          <rect x="248" y="210" width="250" height="80" rx="10" fill="#FFFFFF"/>
+          <path d="M504 116 L566 156" marker-end="url(#a5bAr)"/>
+          <path d="M504 246 L566 206" marker-end="url(#a5bAr)"/>
+          <rect x="572" y="146" width="136" height="70" rx="10" fill="#1E40AF"/>
+          <path d="M714 181 L742 181" marker-end="url(#a5bAr)"/>
+          <rect x="748" y="146" width="110" height="70" rx="10" fill="#FFFFFF"/>
+        </g>
+        <text class="a5bS" x="118" y="192" text-anchor="middle">one account in the graph</text>
+        <text class="a5bH" x="260" y="79.5">Graph features</text>
+        <text class="a5bI" x="260" y="95.5">degree</text>
+        <text class="a5bI" x="260" y="110.5">connected group size</text>
+        <text class="a5bI" x="260" y="125.5">community size</text>
+        <text class="a5bI" x="260" y="140.5">links to known fraud</text>
+        <text class="a5bS" x="118" y="312" text-anchor="middle">the account table</text>
+        <text class="a5bH" x="260" y="238.5">Ordinary features</text>
+        <text class="a5bS" x="260" y="254.5">account age, sales</text>
+        <text class="a5bS" x="260" y="269.5">refunds, reviews</text>
+        <text class="a5bW" x="584" y="169.5">Any model</text>
+        <text class="a5bW" x="584" y="185.5">trees, a</text>
+        <text class="a5bW" x="584" y="200.5">regression</text>
+        <text class="a5bH" x="760" y="177.0">A score</text>
+        <text class="a5bS" x="760" y="193.0">per account</text>
+        <text class="a5bS" x="560" y="270">The model does not need to know</text>
+        <text class="a5bS" x="560" y="286">which columns came from a graph.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the graph adds columns, the model stays the same</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four graph features to start with<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Feature</th><th>In plain words</th><th>Tool</th></tr></thead>
+          <tbody>
+            <tr><td>Degree</td><td>How many accounts share something with this one</td><td><code>G.degree</code></td></tr>
+            <tr><td>Connected group size</td><td>How many accounts it can reach through links</td><td><code>nx.connected_components</code></td></tr>
+            <tr><td>Community size</td><td>How big its community is, from session 4</td><td><code>nx.community.louvain_communities</code></td></tr>
+            <tr><td>Links to known fraud</td><td>How many of its neighbours are already confirmed fraud</td><td>Count over <code>G[a]</code></td></tr>
+          </tbody>
+        </table><p>The first three use only the graph. The fourth also uses labels, the answers you already know. That makes it the strongest feature and the most dangerous one, as part 3 shows.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Next to ordinary features, in any model<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Join the graph features to your account table by account id. Then train the model you would use anyway: a decision tree, gradient boosting, or a logistic regression. The graph features often help most where ordinary features are weak, such as new accounts that look normal one by one.</p><p>Treat a size feature with care. At Quillwork, the library community has 24 accounts, far bigger than any ring. A model can learn that, but only if your training data contains honest crowds too.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where the deeper methods live<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>General feature work, such as scaling, encoding and leakage in ordinary columns, is taught in <a href="https://phoebefu6.github.io/learn-feature-engineering-with-phoebe/">Feature Engineering</a>. Use its rules for the graph columns too.</p><p>Graph neural networks learn features from the graph by themselves, instead of you choosing them. They exist and they are used in fraud work. They belong to <a href="https://phoebefu6.github.io/learn-deep-learning-with-phoebe/">Deep Learning</a>. Start with the four features above: they are cheap, and you can explain each one to the fraud analyst.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The account that looked new.</strong> At constructed Quillwork, the fraud team's first model used only ordinary features: account age, sales, refunds. New ring accounts looked like any new seller, so it scored them low. The data scientist added two columns from the graph: degree and community size. A new account with degree 5 inside a community of 12 now stood out from a new seller with no shared things at all. The model was the same. Only the columns had changed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the leakage trap</span>
+      <h2>A test that already knows the answer</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The feature "linked to a known fraud account" looks excellent in a test. The reason is how the test was split. If the test accounts sit next to fraud you already know, the test measures how well you find the neighbours of known fraud. New rings have no known neighbours.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels of the same six rings. Left: test accounts picked at random, two to three in most rings, each next to known members of its ring; 11 of 12 test fraud accounts are caught. Right: rings 3 and 4 held out whole as brand-new rings; none of their 12 accounts is caught.">
+        <defs>
+          <filter id="a5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5cB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a5cH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a5cN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a5cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a5cS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a5cSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="100" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="79" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="79" cy="104" r="7" fill="#CFF4F8"/>
+          <circle cx="100" cy="116" r="7" fill="#CFF4F8"/>
+          <circle cx="121" cy="104" r="7" fill="#CFF4F8"/>
+          <circle cx="121" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="215" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="194" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="194" cy="104" r="7" fill="#DBE6FB"/>
+          <circle cx="215" cy="116" r="7" fill="#DBE6FB"/>
+          <circle cx="236" cy="104" r="7" fill="#CFF4F8"/>
+          <circle cx="236" cy="80" r="7" fill="#CFF4F8"/>
+          <circle cx="330" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="309" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="309" cy="104" r="7" fill="#DBE6FB"/>
+          <circle cx="330" cy="116" r="7" fill="#DBE6FB"/>
+          <circle cx="351" cy="104" r="7" fill="#DBE6FB"/>
+          <circle cx="351" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="100" cy="168" r="7" fill="#CFF4F8"/>
+          <circle cx="79" cy="180" r="7" fill="#CFF4F8"/>
+          <circle cx="79" cy="204" r="7" fill="#DBE6FB"/>
+          <circle cx="100" cy="216" r="7" fill="#DBE6FB"/>
+          <circle cx="121" cy="204" r="7" fill="#DBE6FB"/>
+          <circle cx="121" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="215" cy="168" r="7" fill="#DBE6FB"/>
+          <circle cx="194" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="194" cy="204" r="7" fill="#CFF4F8"/>
+          <circle cx="215" cy="216" r="7" fill="#CFF4F8"/>
+          <circle cx="236" cy="204" r="7" fill="#DBE6FB"/>
+          <circle cx="236" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="330" cy="168" r="7" fill="#DBE6FB"/>
+          <circle cx="309" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="309" cy="204" r="7" fill="#DBE6FB"/>
+          <circle cx="330" cy="216" r="7" fill="#CFF4F8"/>
+          <circle cx="351" cy="204" r="7" fill="#CFF4F8"/>
+          <circle cx="351" cy="180" r="7" fill="#CFF4F8"/>
+          <path d="M440 40 L440 296" fill="none" stroke-dasharray="6 5"/>
+          <circle cx="540" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="519" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="519" cy="104" r="7" fill="#FFFFFF"/>
+          <circle cx="540" cy="116" r="7" fill="#FFFFFF"/>
+          <circle cx="561" cy="104" r="7" fill="#FFFFFF"/>
+          <circle cx="561" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="655" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="634" cy="80" r="7" fill="#DBE6FB"/>
+          <circle cx="634" cy="104" r="7" fill="#DBE6FB"/>
+          <circle cx="655" cy="116" r="7" fill="#DBE6FB"/>
+          <circle cx="676" cy="104" r="7" fill="#FFFFFF"/>
+          <circle cx="676" cy="80" r="7" fill="#FFFFFF"/>
+          <circle cx="770" cy="68" r="7" fill="#CFF4F8"/>
+          <circle cx="749" cy="80" r="7" fill="#CFF4F8"/>
+          <circle cx="749" cy="104" r="7" fill="#CFF4F8"/>
+          <circle cx="770" cy="116" r="7" fill="#CFF4F8"/>
+          <circle cx="791" cy="104" r="7" fill="#CFF4F8"/>
+          <circle cx="791" cy="80" r="7" fill="#CFF4F8"/>
+          <circle cx="540" cy="168" r="7" fill="#CFF4F8"/>
+          <circle cx="519" cy="180" r="7" fill="#CFF4F8"/>
+          <circle cx="519" cy="204" r="7" fill="#CFF4F8"/>
+          <circle cx="540" cy="216" r="7" fill="#CFF4F8"/>
+          <circle cx="561" cy="204" r="7" fill="#CFF4F8"/>
+          <circle cx="561" cy="180" r="7" fill="#CFF4F8"/>
+          <circle cx="655" cy="168" r="7" fill="#DBE6FB"/>
+          <circle cx="634" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="634" cy="204" r="7" fill="#FFFFFF"/>
+          <circle cx="655" cy="216" r="7" fill="#FFFFFF"/>
+          <circle cx="676" cy="204" r="7" fill="#DBE6FB"/>
+          <circle cx="676" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="770" cy="168" r="7" fill="#DBE6FB"/>
+          <circle cx="749" cy="180" r="7" fill="#DBE6FB"/>
+          <circle cx="749" cy="204" r="7" fill="#DBE6FB"/>
+          <circle cx="770" cy="216" r="7" fill="#FFFFFF"/>
+          <circle cx="791" cy="204" r="7" fill="#FFFFFF"/>
+          <circle cx="791" cy="180" r="7" fill="#FFFFFF"/>
+        </g>
+        <text class="a5cH" x="30" y="30">RANDOM ACCOUNTS HELD OUT</text>
+        <text class="a5cS" x="100" y="138" text-anchor="middle">ring 1</text>
+        <text class="a5cS" x="215" y="138" text-anchor="middle">ring 2</text>
+        <text class="a5cS" x="330" y="138" text-anchor="middle">ring 3</text>
+        <text class="a5cS" x="100" y="238" text-anchor="middle">ring 4</text>
+        <text class="a5cS" x="215" y="238" text-anchor="middle">ring 5</text>
+        <text class="a5cS" x="330" y="238" text-anchor="middle">ring 6</text>
+        <text class="a5cB" x="30" y="280">11 of 12 test fraud accounts caught: 92%</text>
+        <text class="a5cH" x="470" y="30">WHOLE RINGS HELD OUT: RINGS 3 AND 4</text>
+        <text class="a5cS" x="540" y="138" text-anchor="middle">ring 1</text>
+        <text class="a5cS" x="655" y="138" text-anchor="middle">ring 2</text>
+        <text class="a5cS" x="770" y="138" text-anchor="middle">ring 3</text>
+        <text class="a5cS" x="540" y="238" text-anchor="middle">ring 4</text>
+        <text class="a5cS" x="655" y="238" text-anchor="middle">ring 5</text>
+        <text class="a5cS" x="770" y="238" text-anchor="middle">ring 6</text>
+        <text class="a5cR" x="470" y="280">0 of the 12 new-ring accounts caught</text>
+        <text class="a5cN" x="30" y="324">Constructed. Pale aqua: held out for the test. Grey: label known. White: not scored here.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - hold out whole rings, or the test is too kind</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two splits, two answers<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The rule: flag any account linked to a known fraud account. <strong>Split by account</strong>: two in three labels are known, picked at random, and the rest are the test. The rule catches 11 of the 12 fraud accounts in the test, 92%. It flags 19 accounts, so precision is 58%, against a base rate of 9%.</p><p><strong>Split by ring</strong>: rings 3 and 4 are brand new and have no known labels. The rule catches 0 of their 12 accounts. The first test measured how well we find accounts next to fraud we already know, not new rings. Split by group, or by time, so the test looks like the future.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>What the research says<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Yang, Lichtenwalter and Chawla studied how link prediction is tested. They warn that "in longitudinal networks, randomly sampling edges for testing from a single data set in a supervised approach reflects prediction performance with respect to a random process". A longitudinal network is one that grows over time. They also point to "extreme class imbalance": almost every pair is not a link.</p><p>Their advice on plots: "Precision and precision-recall curves offer baseline performance calibrated to the class balance ratio, and this can present a soberer view of performance." Saito and Rehmsmeier make the same case in their title: "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets".</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A leakage check for graph features<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Question</th><th>If yes</th></tr></thead>
+          <tbody>
+            <tr><td>Was the feature computed after the label date?</td><td>Recompute it with data from before</td></tr>
+            <tr><td>Do test accounts share a ring or group with training accounts?</td><td>Split by group or ring instead</td></tr>
+            <tr><td>Does a feature use labels, such as links to known fraud?</td><td>Use only labels known before the test date</td></tr>
+            <tr><td>Is precision reported against the base rate?</td><td>Say: 58% against 9%, not 58% accurate</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The test that was too kind.</strong> At constructed Quillwork, the data scientist's first test of the rule "linked to a known fraud account" showed 92% recall, and the head of the fraud team wanted it live the same week. The fraud analyst asked one question: had any test account come from a ring nobody knew about? None had. The data scientist held out two whole rings instead, and the rule caught none of their 12 accounts. It went live as a tool for known rings, with a note saying so.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Your feature list</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Use your own data: any table of people or accounts and what they share, from session 2. If you have none, use Quillwork's. Paper is enough.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: list the features, mark when each is known, design the test split by group or by time, and score the rule by hand while a partner hunts for a leak.">
+        <defs>
+          <filter id="a5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5dI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a5dL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a5dN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a5dS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a5dSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 30 L110 30 L126 46 L126 114 L60 114 Z" fill="#DBE6FB"/><path d="M110 30 L110 46 L126 46"/><path d="M72 60 L114 60" stroke="#4A5672" stroke-width="1.4"/><path d="M72 73 L100 73" stroke="#4A5672" stroke-width="1.4"/><path d="M72 86 L114 86" stroke="#4A5672" stroke-width="1.4"/><path d="M72 99 L100 99" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M152 72 L192 72" marker-end="url(#a5dAr)"/>
+          <g transform="translate(206 36) scale(1.0)"><circle cx="35" cy="35" r="23" fill="#DBE6FB"/><path d="M7.8 24.8 L3.2 23.1"/><path d="M18.3 11.3 L15.5 7.2"/><path d="M34.9 6.0 L34.9 1.0"/><path d="M51.1 10.9 L53.8 6.7"/><path d="M61.9 24.2 L66.5 22.3"/><path d="M35 35 L47 19" stroke-width="3"/></g>
+          <path d="M296 72 L336 72" marker-end="url(#a5dAr)"/>
+          <path d="M377.8 47.6 L394.2 44.4" fill="none"/>
+          <path d="M402.3 53.4 L393.7 80.6" fill="none"/>
+          <path d="M372.0 60.4 L384.0 81.6" fill="none"/>
+          <path d="M479.0 58.0 L497.0 74.0" fill="none"/>
+          <path d="M494.9 86.5 L473.1 95.5" fill="none"/>
+          <path d="M468.1 61.8 L463.9 88.2" fill="none"/>
+          <circle cx="366" cy="50" r="9" fill="#CFF4F8"/>
+          <circle cx="406" cy="42" r="9" fill="#CFF4F8"/>
+          <circle cx="390" cy="92" r="9" fill="#CFF4F8"/>
+          <circle cx="470" cy="50" r="9" fill="#DBE6FB"/>
+          <circle cx="506" cy="82" r="9" fill="#DBE6FB"/>
+          <circle cx="462" cy="100" r="9" fill="#DBE6FB"/>
+          <path d="M536 72 L576 72" marker-end="url(#a5dAr)"/>
+          <g transform="translate(598 40) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M664 28 L834 28 Q844 28 844 38 L844 58 Q844 68 834 68 L692 68 L674 82 L676 68 L664 68 Q654 68 654 58 L654 38 Q654 28 664 28 Z" fill="#FFFFFF"/>
+        </g>
+        <text class="a5dL" x="93" y="166" text-anchor="middle">List features</text>
+        <text class="a5dS" x="93" y="184" text-anchor="middle">6 min</text>
+        <text class="a5dL" x="241" y="166" text-anchor="middle">Mark when known</text>
+        <text class="a5dS" x="241" y="184" text-anchor="middle">5 min</text>
+        <text class="a5dL" x="436" y="166" text-anchor="middle">Split by group</text>
+        <text class="a5dS" x="436" y="184" text-anchor="middle">6 min</text>
+        <text class="a5dI" x="666" y="44.5">Does this one know the</text>
+        <text class="a5dI" x="666" y="59.5">answer?</text>
+        <text class="a5dL" x="720" y="166" text-anchor="middle">Score and hunt</text>
+        <text class="a5dS" x="720" y="184" text-anchor="middle">5 min</text>
+        <text class="a5dN" x="30" y="222">A feature you cannot date is a feature you cannot trust.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - list, date, split, hunt the leak</figcaption>
+    </figure>
+
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the features.</strong> Six minutes. For the model your team uses, or would use, write the graph features you could add. Start with degree, connected group size, community size and links to known cases. Add one ordinary feature you already have, so the list is complete.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's list</span>Graph       degree (device and payout links)
+            connected group size
+            community size (Louvain, seed fixed)
+            links to known fraud accounts
+Ordinary    account age, sales, refunds
+Label       confirmed fraud, as decided by
+            the fraud team</div>
+      </div>
+      <div class="step">
+        <p><strong>Mark when each is known.</strong> Five minutes. Next to each feature, write whether it is known before or after the label date, the day the account was confirmed as fraud or not. A feature known only after the label date leaks the answer.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork, marked</span>degree                 before, if links are cut
+                       at the label date
+community size         before, same condition
+links to known fraud   only labels known before
+                       the label date: careful
+refunds                before
+"frozen by the team"   AFTER: it is the answer
+                       in disguise. Drop it.</div>
+      </div>
+      <div class="step">
+        <p><strong>Design the split.</strong> Six minutes. Write how you will hold out the test: whole groups, such as rings, shops or customers, or a time cut, where everything after one date is the test. Write why a random split would be too kind for your data.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's split</span>Test 1   whole rings held out: rings 3 and 4
+         are brand new, never labelled
+Test 2   time cut: accounts that joined after
+         the last month are the test
+Report   precision and recall against the
+         base rate of 9%
+Why not  random accounts sit next to known
+random   members of their own ring</div>
+      </div>
+      <div class="step">
+        <p><strong>Score and hunt.</strong> Five minutes. Score the rule "linked to a known fraud account" by hand for one ring held out whole: for each of its accounts, does it share anything with a known fraud account? In <a href="https://github.com/phoebefu6/learn-graph-analytics-with-phoebe/tree/main/starter">the starter</a>, <code>hunt.py</code> builds the same graph if you prefer code. Then a partner reads your feature list and looks for one feature that knows the answer.</p>
+        <div class="prompt-box good"><span class="label">★ After you have tried: ring 3 held out</span>Ring 3 shares only one payout account,
+among its own 6 members.
+No member shares anything with a known
+fraud account.
+
+Rule result: 0 of 6 caught.
+Under the random split, the same rule
+caught 11 of 12 test fraud accounts.
+The rule finds neighbours of known
+fraud. It cannot find a new ring.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A test that leaks</span>We split the accounts at random, 80 to 20,
+and used "links to known fraud" as a feature.
+Recall was 92%, so the model is ready.
+
+Which rings were in the test? Were any new?
+When was each label known?
+How does 58% precision compare with 9%?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Finish your feature list, with the date each feature is known.</li>
+      <li>Run one link score, such as Adamic-Adar, on your graph. Hide one link in ten and count how many come back at the top.</li>
+      <li>Test one rule or model twice: split at random, and split by group or by time. Write both results next to the base rate.</li>
+      <li>Bring one flagged group. Session 6 turns it into a case file for the fraud team.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Adamic-Adar finds 49 of 54 hidden links at Quillwork. A colleague wants it to flag brand-new accounts. What do you say?</p>
+      <button class="qopt" type="button">A · Good idea, because 91% is far above the random rate</button>
+      <button class="qopt" type="button">B · A new account has no links yet, so it scores zero</button>
+      <button class="qopt" type="button">C · Use Jaccard instead, because it suits new accounts</button>
+      <button class="qopt" type="button">D · Good idea, if the hidden links were chosen at random</button>
+      <p class="qwhy">Link scores count shared neighbours. An account with no links shares nothing with anyone, so every pair with it scores zero. Use ordinary features or a time-based check for new accounts.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A model using "links to known fraud" scores 92% recall on a random split. What do you check first?</p>
+      <button class="qopt" type="button">A · Whether a deeper model would score even higher</button>
+      <button class="qopt" type="button">B · Whether the ROC curve is above 0.9 as well</button>
+      <button class="qopt" type="button">C · Whether degree should be added as a second feature</button>
+      <button class="qopt" type="button">D · Whether whole new rings were held out in the test</button>
+      <p class="qwhy">A random split leaves known members of the same ring in training, so test accounts sit next to known fraud. Holding out whole rings shows how the model does on rings nobody knows yet: at Quillwork, 0 of 12.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Which feature leaks the answer into a fraud model?</p>
+      <button class="qopt" type="button">A · Whether the fraud team has frozen the account</button>
+      <button class="qopt" type="button">B · How many accounts share a device with it</button>
+      <button class="qopt" type="button">C · The size of the community it belongs to</button>
+      <button class="qopt" type="button">D · How many days ago the account was opened</button>
+      <p class="qwhy">An account is frozen because the team decided it was fraud, so the feature is the label in disguise and is known only after the label date. The other three can be computed from data before the label date.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">common_neighbors, jaccard_coefficient, adamic_adar_index</span><span class="note">NetworkX 3.7 documentation, read 18 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">No single clear winner; simple measures do well</span><span class="note">Liben-Nowell and Kleinberg, 2004 preprint, journal version 2007</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Random sampling in longitudinal networks; extreme class imbalance; precision-recall is soberer</span><span class="note">Yang, Lichtenwalter and Chawla, Knowledge and Information Systems, 2015</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The precision-recall plot is more informative than ROC on imbalanced data</span><span class="note">Saito and Rehmsmeier, PLOS ONE, 2015</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Hidden links, Adamic-Adar, and the two splits</span><span class="note">Calculated from the constructed Quillwork data by a written program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Feature work and graph neural networks</span><span class="note">In the courses Feature Engineering and Deep Learning</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Quillwork and its stories</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Shared neighbours</b><span>Two accounts with many in common may link next.</span></div>
+      <div class="cheat-item"><b>Rare counts more</b><span>Adamic-Adar weighs a quiet shared neighbour higher.</span></div>
+      <div class="cheat-item"><b>No links, no score</b><span>A brand-new account scores zero with everyone.</span></div>
+      <div class="cheat-item"><b>Graph to columns</b><span>Degree, group, community, links to known fraud.</span></div>
+      <div class="cheat-item"><b>Date every feature</b><span>Known after the label date means it leaks.</span></div>
+      <div class="cheat-item"><b>Split by group or time</b><span>A random split measures the neighbours of known fraud.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You have features and an honest test. Session 6 puts one flagged ring through the whole investigation: the queue, the case file, and what the fraud team does next.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 5 of 6 · learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a4-find-the-rings.html">← Prev: Find the rings</a> &nbsp;·&nbsp; <a href="a6-one-investigation.html">Next: One investigation, end to end →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

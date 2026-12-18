@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. See why some answers live in the links between records, not in the records: nodes, links, groups and the four kinds of question a graph answers, with a constructed marketplace and its fraud rings.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="When the answer is in the links - learn graph analytics with phoebe">
+<meta property="og:description" content="Session 1 of 6. See why some answers live in the links between records, not in the records: nodes, links, groups and the four kinds of question a graph answers, with a constructed marketplace and its fraud rings.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/courses/a1-when-the-answer-is-in-the-links.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When the answer is in the links - learn graph analytics with phoebe">
+<meta name="twitter:description" content="Session 1 of 6. See why some answers live in the links between records, not in the records: nodes, links, groups and the four kinds of question a graph answers, with a constructed marketplace and its fraud rings.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 1 · When the answer is in the links - learn graph analytics with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-graph-analytics-with-phoebe</a> / Session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Graph &amp; Network Analytics · Session 1 of 6</div>
+    <h1>When the answer is <span class="accent">in the links</span></h1>
+    <p class="sub">Every account in a table can look normal, while six of them quietly pay out to the same bank account. A table shows you rows. A graph shows you who is connected to whom. Today you learn to see the second picture, and to write down the questions only it can answer.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundational</span>
+      <span class="chip audience">Data analysts and data scientists</span>
+      <span class="chip audience">Light code, or paper</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Rows, links, and the questions only links answer</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: your relationship questions</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The running example is <strong>Quillwork, a constructed second-hand marketplace</strong> with 400 seller accounts. 36 of them belong to six fraud rings. In graph words, each account is a <strong>node</strong>, and a <strong>link</strong> (also called an edge) joins two accounts that share something: a device, a phone, or a payout account, the bank account that receives the money. The company, its accounts and all results are made up. The methods, the NetworkX documentation and the quotes from research are real, read on 18 December 2026.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> A list of the relationship questions your team asks, each with its nodes, its links, and the honest reasons a link could exist.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers rows and links</span>
+      <h2>Some answers are not in any row</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A table describes each record on its own line. Fraud rings hide well in tables, because each account on its own looks ordinary. What gives them away is what they share. To see that, you turn the rows into a picture of links.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: six account rows in a table, each looking normal. Right: the same six accounts drawn as nodes, all linked to one payout account, drawn as a stack of coins in the middle.">
+        <defs>
+          <filter id="a1aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1aB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a1aH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a1aN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a1aS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a1aSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="64" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="102" y="46" width="120" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="230" y="46" width="90" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="80" width="64" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="102" y="80" width="120" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="230" y="80" width="90" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="114" width="64" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="102" y="114" width="120" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="230" y="114" width="90" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="148" width="64" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="102" y="148" width="120" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="230" y="148" width="90" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="182" width="64" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="102" y="182" width="120" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="230" y="182" width="90" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="216" width="64" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="102" y="216" width="120" height="24" rx="6" fill="#DBE6FB"/>
+          <rect x="230" y="216" width="90" height="24" rx="6" fill="#DBE6FB"/>
+          <path d="M350 150 L420 150" marker-end="url(#a1aAr)"/>
+          <path d="M616 127 L616 167 C616 179 680 179 680 167 L680 127 Z" fill="#CFF4F8"/><ellipse cx="648.0" cy="127" rx="32.0" ry="9" fill="#FFFFFF"/>
+          <circle cx="520" cy="80" r="14" fill="#DBE6FB"/>
+          <circle cx="520" cy="214" r="14" fill="#DBE6FB"/>
+          <circle cx="648" cy="62" r="14" fill="#DBE6FB"/>
+          <circle cx="648" cy="236" r="14" fill="#DBE6FB"/>
+          <circle cx="776" cy="80" r="14" fill="#DBE6FB"/>
+          <circle cx="776" cy="214" r="14" fill="#DBE6FB"/>
+          <path d="M533 89 L612 132" fill="none"/>
+          <path d="M533 205 L612 162" fill="none"/>
+          <path d="M648 77 L648 114" fill="none"/>
+          <path d="M648 222 L648 180" fill="none"/>
+          <path d="M763 89 L684 132" fill="none"/>
+          <path d="M763 205 L684 162" fill="none"/>
+        </g>
+        <text class="a1aH" x="30" y="30">AS ROWS: EACH ONE LOOKS FINE</text>
+        <text class="a1aS" x="62" y="268" text-anchor="middle">account</text>
+        <text class="a1aS" x="162" y="268" text-anchor="middle">sales, reviews</text>
+        <text class="a1aS" x="275" y="268" text-anchor="middle">payout</text>
+        <text class="a1aB" x="470" y="30">AS LINKS: THEY SHARE ONE PAYOUT ACCOUNT</text>
+        <text class="a1aS" x="648" y="268" text-anchor="middle">one payout account</text>
+        <text class="a1aN" x="30" y="304">Constructed: ring 3 of Quillwork. Nothing in any single row is unusual.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same six accounts, as rows and as links</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The words you need<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Word</th><th>Meaning</th><th>At Quillwork</th></tr></thead>
+          <tbody>
+            <tr><td>Node</td><td>One thing in the graph</td><td>A seller account</td></tr>
+            <tr><td>Link, or edge</td><td>A connection between two nodes</td><td>Two accounts share a device, a phone or a payout account</td></tr>
+            <tr><td>Degree</td><td>How many links a node has</td><td>How many other accounts share something with it</td></tr>
+            <tr><td>Connected group</td><td>Nodes that can reach each other through links</td><td>Every account tied together by sharing, step by step</td></tr>
+            <tr><td>Community</td><td>A group with many links inside and few outside</td><td>Usually a ring, a household, or one shared place</td></tr>
+          </tbody>
+        </table><p>Graph people also say component for a connected group, and vertex for a node. They mean the same.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Who shares at Quillwork<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Of the 400 accounts, 159 share at least one thing with another account. All 36 fraud accounts are among them. So are 123 honest ones.</p><p>That second number is the hard part of graph work on fraud. Sharing is the clue that finds rings, and sharing is also normal life. A graph does not tell you who is guilty. It tells you where to look, and how much to trust what you see.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where the links come from<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Quillwork has no table called links. It has one row for each thing an account uses: account 383 uses device <code>dr4</code>, account 384 uses the same device. Two accounts are linked when they share a value.</p><p>So the graph is something you build, by choosing which shared things count. Session 2 builds it and shows that this choice matters more than any algorithm.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The refunds that looked normal.</strong> At constructed Quillwork, the support team reviewed six new seller accounts one by one after a run of refund complaints. Each had a few sales, a few good reviews and a normal bank account. Each was closed as fine. A fraud analyst later put the payout accounts side by side, and all six were the same. The rows had been checked. The link between them had not, because no row contains it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers four questions</span>
+      <h2>Four questions only links can answer</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Most graph work answers one of four questions. Who is connected to whom? Who is important in the network? Which groups belong together? Which link will appear next? Each question has its own family of methods, and each has its own way of misleading you.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four small graphs. Connected: two separate groups. Important: one node with many links highlighted. Groups: two tight clusters joined by one link. Next link: two nodes with many shared neighbours and a dashed line between them.">
+        <defs>
+          <filter id="a1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1bB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a1bN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a1bS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a1bSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M81.4 76.2 L118.6 63.8" fill="none"/>
+          <path d="M77.5 89.4 L102.5 120.6" fill="none"/>
+          <path d="M126.7 71.5 L113.3 118.5" fill="none"/>
+          <path d="M173.8 128.6 L186.2 91.4" fill="none"/>
+          <circle cx="70" cy="80" r="9" fill="#CFF4F8"/>
+          <circle cx="130" cy="60" r="9" fill="#CFF4F8"/>
+          <circle cx="110" cy="130" r="9" fill="#CFF4F8"/>
+          <circle cx="170" cy="140" r="9" fill="#DBE6FB"/>
+          <circle cx="190" cy="80" r="9" fill="#DBE6FB"/>
+          <path d="M341.1 97.0 L308.9 68.0" fill="none"/>
+          <path d="M358.9 97.0 L391.1 68.0" fill="none"/>
+          <path d="M339.6 111.0 L300.4 134.0" fill="none"/>
+          <path d="M359.6 112.2 L400.4 142.8" fill="none"/>
+          <path d="M350.0 117.0 L350.0 158.0" fill="none"/>
+          <circle cx="350" cy="105" r="9" fill="#CFF4F8"/>
+          <circle cx="300" cy="60" r="9" fill="#DBE6FB"/>
+          <circle cx="400" cy="60" r="9" fill="#DBE6FB"/>
+          <circle cx="290" cy="140" r="9" fill="#DBE6FB"/>
+          <circle cx="410" cy="150" r="9" fill="#DBE6FB"/>
+          <circle cx="350" cy="170" r="9" fill="#DBE6FB"/>
+          <path d="M508.5 78.5 L531.5 101.5" fill="none"/>
+          <path d="M530.4 117.2 L509.6 132.8" fill="none"/>
+          <path d="M500.0 82.0 L500.0 128.0" fill="none"/>
+          <path d="M551.0 105.3 L599.0 84.7" fill="none"/>
+          <path d="M617.5 89.4 L642.5 120.6" fill="none"/>
+          <path d="M638.9 134.5 L611.1 145.5" fill="none"/>
+          <path d="M608.3 91.9 L601.7 138.1" fill="none"/>
+          <circle cx="500" cy="70" r="9" fill="#CFF4F8"/>
+          <circle cx="540" cy="110" r="9" fill="#CFF4F8"/>
+          <circle cx="500" cy="140" r="9" fill="#CFF4F8"/>
+          <circle cx="610" cy="80" r="9" fill="#DBE6FB"/>
+          <circle cx="650" cy="130" r="9" fill="#DBE6FB"/>
+          <circle cx="600" cy="150" r="9" fill="#DBE6FB"/>
+          <path d="M734.7 81.0 L755.3 129.0" fill="none"/>
+          <path d="M738.5 78.5 L791.5 131.5" fill="none"/>
+          <path d="M821.5 78.5 L768.5 131.5" fill="none"/>
+          <path d="M825.3 81.0 L804.7 129.0" fill="none"/>
+          <circle cx="730" cy="70" r="9" fill="#CFF4F8"/>
+          <circle cx="830" cy="70" r="9" fill="#CFF4F8"/>
+          <circle cx="760" cy="140" r="9" fill="#DBE6FB"/>
+          <circle cx="800" cy="140" r="9" fill="#DBE6FB"/>
+          <path d="M742 70 L818 70" fill="none" stroke-dasharray="6 5"/>
+        </g>
+        <text class="a1bB" x="130" y="196" text-anchor="middle">Connected?</text>
+        <text class="a1bS" x="130" y="214" text-anchor="middle">groups that reach each other</text>
+        <text class="a1bS" x="130" y="230" text-anchor="middle">session 2</text>
+        <text class="a1bB" x="350" y="214" text-anchor="middle">Important?</text>
+        <text class="a1bS" x="350" y="232" text-anchor="middle">who sits at the centre</text>
+        <text class="a1bS" x="350" y="248" text-anchor="middle">session 3</text>
+        <text class="a1bB" x="575" y="196" text-anchor="middle">Grouped?</text>
+        <text class="a1bS" x="575" y="214" text-anchor="middle">many links inside, few out</text>
+        <text class="a1bS" x="575" y="230" text-anchor="middle">session 4</text>
+        <text class="a1bB" x="780" y="196" text-anchor="middle">Next link?</text>
+        <text class="a1bS" x="780" y="214" text-anchor="middle">two share many friends</text>
+        <text class="a1bS" x="780" y="230" text-anchor="middle">session 5</text>
+        <text class="a1bN" x="30" y="286">Schematic. Pale aqua marks what each question is looking for.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four questions, four kinds of answer</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The question decides the method<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Question</th><th>Typical method</th><th>At Quillwork</th></tr></thead>
+          <tbody>
+            <tr><td>Who is connected to whom?</td><td>Connected groups, shortest paths</td><td>Which accounts are tied together at all</td></tr>
+            <tr><td>Who is important?</td><td>Degree, PageRank, betweenness, closeness</td><td>Which account sits in the middle of the sharing</td></tr>
+            <tr><td>Which groups belong together?</td><td>Community methods such as Louvain and Leiden</td><td>Which accounts form a ring</td></tr>
+            <tr><td>Which link comes next?</td><td>Common neighbours, Adamic-Adar</td><td>Which accounts will start sharing soon</td></tr>
+          </tbody>
+        </table><p>Write the question first. A method that answers a different question gives a precise number about the wrong thing.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>An old idea with a famous club<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Studying groups through their links is older than computers. In the 1970s, the anthropologist Wayne Zachary watched a karate club. As Girvan and Newman later summarised: "Zachary observed 34 members of a karate club over a period of two years." A conflict split the club in two, and the split followed the friendships he had recorded.</p><p>The club became the standard test for community methods. NetworkX still ships it as <code>nx.karate_club_graph()</code>, with each member labelled by the side they joined.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Graph databases are a separate subject<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Storing a graph, querying it with Cypher or SPARQL, and modelling many kinds of entity are covered in <a href="https://phoebefu6.github.io/learn-knowledge-graphs-with-phoebe/">Knowledge Graphs</a>. Its session 5 gives a short tour of centrality and communities.</p><p>Here you go deeper on the analysis: which links to trust, what each score really measures, how to find groups, and how to check the result against the base rate.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>A club that split along its friendships.</strong> Wayne Zachary recorded which members of a university karate club met outside the club. When the instructor and the club's officer fell out, the instructor left and started a new club, and about half of the members followed him. Girvan and Newman later showed that a community method, given only the friendships, recovers almost exactly who went where. Zachary's paper was published in 1977. Researchers still use his 34 members to test new methods today.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers evidence, not proof</span>
+      <h2>A link is evidence, not proof</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Fraud rings share devices and bank accounts. So do families, libraries and shops. Before you rank anything, write down the honest reasons a link could exist, and count how much fraud there is at all. Both numbers decide how good a result really is.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: many people around one library computer, all honest. Right: six accounts that share both a device and a payout account, drawn as nodes around a screen and a stack of coins. Both look like a tight group in the graph.">
+        <defs>
+          <filter id="a1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1cB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a1cH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a1cN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a1cS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a1cSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="150" y="110" width="110" height="70" rx="8" fill="#DBE6FB"/><path d="M150 128 L260 128"/><circle cx="161" cy="119" r="2"/><circle cx="170" cy="119" r="2"/>
+          <g transform="translate(40 52) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(90 44) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(150 40) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(210 40) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(270 44) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(320 52) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(40 196) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(96 210) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(156 216) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(216 216) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(276 210) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(330 196) scale(0.7)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M440 40 L440 290" fill="none" stroke-dasharray="6 5"/>
+          <path d="M626 55 L626 81 C626 93 680 93 680 81 L680 55 Z" fill="#CFF4F8"/><ellipse cx="653.0" cy="55" rx="27.0" ry="9" fill="#FFFFFF"/>
+          <circle cx="510" cy="150" r="11" fill="#CFF4F8"/>
+          <circle cx="566" cy="150" r="11" fill="#CFF4F8"/>
+          <circle cx="622" cy="150" r="11" fill="#CFF4F8"/>
+          <circle cx="678" cy="150" r="11" fill="#CFF4F8"/>
+          <circle cx="734" cy="150" r="11" fill="#CFF4F8"/>
+          <circle cx="790" cy="150" r="11" fill="#CFF4F8"/>
+          <path d="M510 136 L618 96" fill="none"/>
+          <path d="M566 136 L632 96" fill="none"/>
+          <path d="M622 136 L646 96" fill="none"/>
+          <path d="M678 136 L660 96" fill="none"/>
+          <path d="M734 136 L674 96" fill="none"/>
+          <path d="M790 136 L688 96" fill="none"/>
+          <rect x="516" y="204" width="100" height="56" rx="8" fill="#DBE6FB"/><path d="M516 222 L616 222"/><circle cx="527" cy="213" r="2"/><circle cx="536" cy="213" r="2"/>
+          <rect x="684" y="204" width="100" height="56" rx="8" fill="#DBE6FB"/><path d="M684 222 L784 222"/><circle cx="695" cy="213" r="2"/><circle cx="704" cy="213" r="2"/>
+          <path d="M510 164 L532 198" fill="none"/>
+          <path d="M566 164 L566 198" fill="none"/>
+          <path d="M622 164 L600 198" fill="none"/>
+          <path d="M678 164 L700 198" fill="none"/>
+          <path d="M734 164 L734 198" fill="none"/>
+          <path d="M790 164 L768 198" fill="none"/>
+        </g>
+        <text class="a1cH" x="30" y="30">THE LIBRARY COMPUTER: 22 HONEST ACCOUNTS</text>
+        <text class="a1cS" x="205" y="284" text-anchor="middle">one device, shared by people who never met</text>
+        <text class="a1cB" x="480" y="30">RING 1: SIX ACCOUNTS</text>
+        <text class="a1cS" x="694" y="72">one payout account</text>
+        <text class="a1cS" x="650" y="284" text-anchor="middle">each shares one of two devices, and all share one payout account</text>
+        <text class="a1cN" x="30" y="316">Constructed. In the graph both are tight groups. Only one is a ring.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the library computer and a ring look alike</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Honest reasons to share<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Honest group at Quillwork</th><th>Shares</th><th>Accounts</th></tr></thead>
+          <tbody>
+            <tr><td>Households</td><td>A device, sometimes a joint account or a phone</td><td>40 households of 2 or 3</td></tr>
+            <tr><td>The library computer</td><td>One device</td><td>22</td></tr>
+            <tr><td>A market stall</td><td>One shop phone</td><td>6</td></tr>
+            <tr><td>A selling agency</td><td>One business payout account</td><td>5</td></tr>
+          </tbody>
+        </table><p>Researchers at Ant Financial, which runs a large payment platform, found that attackers give themselves away by "device aggregation": many accounts on few devices. They also warn: "It is quite common that normal accounts share the same IP address with malicious accounts". The same is true of devices and phones.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Count against the base rate<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>36 of 400 accounts are fraud: 9%. That is the <strong>base rate</strong>. A list of accounts picked at random would be about 9% fraud.</p><p>Two numbers describe any list you hand to the fraud team. <strong>Precision</strong>: how much of the list is fraud. <strong>Recall</strong>: how much of all the fraud is on the list. A list that is 27% fraud sounds poor, and it is three times better than random. A list that is 90% fraud sounds great, and it may hold only a few of the 36.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A lead goes to a person<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In practice, a graph method produces leads: accounts a fraud analyst should check. The analyst looks at the orders, the messages and the money before anything is frozen.</p><p>So the useful question is not whether the method is right. It is whether the list it makes is worth a person's day. Session 6 writes that decision down.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The rule that found the library.</strong> At constructed Quillwork, the first graph rule the fraud team tried was simple: flag every account that shares a device with five or more other accounts. It flagged 30 accounts. Eight were fraud, three times the base rate. The other 22 were honest, and most of them had once used the computer in the town library. The fraud analyst stopped the freeze before it went out, and wrote the library down as the first honest reason to share.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Your relationship questions</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Use data from your own work: customers, employees, suppliers, accounts or machines, and what they share. If you have none, use Quillwork's. Paper is enough.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: list the questions, name the nodes and links, draw one small graph from real rows, and list the honest reasons a link could exist.">
+        <defs>
+          <filter id="a1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1dB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a1dI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a1dL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a1dN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a1dS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a1dSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 30 L110 30 L126 46 L126 114 L60 114 Z" fill="#DBE6FB"/><path d="M110 30 L110 46 L126 46"/><path d="M72 60 L114 60" stroke="#4A5672" stroke-width="1.4"/><path d="M72 73 L100 73" stroke="#4A5672" stroke-width="1.4"/><path d="M72 86 L114 86" stroke="#4A5672" stroke-width="1.4"/><path d="M72 99 L100 99" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M156 72 L196 72" marker-end="url(#a1dAr)"/>
+          <path d="M248.0 50.0 L278.0 50.0" fill="none"/>
+          <path d="M236.0 62.0 L236.0 92.0" fill="none"/>
+          <path d="M290.0 62.0 L290.0 92.0" fill="none"/>
+          <circle cx="236" cy="50" r="9" fill="#CFF4F8"/>
+          <circle cx="290" cy="50" r="9" fill="#DBE6FB"/>
+          <circle cx="236" cy="104" r="9" fill="#DBE6FB"/>
+          <circle cx="290" cy="104" r="9" fill="#DBE6FB"/>
+          <path d="M330 72 L370 72" marker-end="url(#a1dAr)"/>
+          <rect x="390" y="34" width="110" height="76" rx="8" fill="#DBE6FB"/><path d="M390 52 L500 52"/><circle cx="401" cy="43" r="2"/><circle cx="410" cy="43" r="2"/>
+          <path d="M520 72 L560 72" marker-end="url(#a1dAr)"/>
+          <g transform="translate(590 36) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M656 28 L806 28 Q816 28 816 38 L816 58 Q816 68 806 68 L684 68 L666 82 L668 68 L656 68 Q646 68 646 58 L646 38 Q646 28 656 28 Z" fill="#FFFFFF"/>
+        </g>
+        <text class="a1dL" x="93" y="166" text-anchor="middle">List questions</text>
+        <text class="a1dS" x="93" y="184" text-anchor="middle">6 min</text>
+        <text class="a1dB" x="263" y="166" text-anchor="middle">Nodes and links</text>
+        <text class="a1dS" x="263" y="184" text-anchor="middle">5 min</text>
+        <text class="a1dL" x="445" y="166" text-anchor="middle">Draw one</text>
+        <text class="a1dS" x="445" y="184" text-anchor="middle">6 min</text>
+        <text class="a1dI" x="658" y="52.0">Could it be honest?</text>
+        <text class="a1dL" x="700" y="166" text-anchor="middle">Doubt each link</text>
+        <text class="a1dS" x="700" y="184" text-anchor="middle">5 min</text>
+        <text class="a1dN" x="30" y="222">A question you cannot draw is not yet a graph question.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - list, name, draw, doubt</figcaption>
+    </figure>
+
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the questions.</strong> Six minutes. Write five questions your team asks, or should ask, about who is connected to whom. Use real words from your work. Mark each with one of the four kinds: connected, important, grouped, next link.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's list</span>1 Which seller accounts are tied together by
+  shared devices or payout accounts?        connected
+2 Which account sits in the middle of the
+  sharing?                                   important
+3 Which groups of accounts act as one?       grouped
+4 Which new account will join a ring next?   next link
+5 Which buyers keep paying the same sellers? grouped</div>
+      </div>
+      <div class="step">
+        <p><strong>Name the nodes and links.</strong> Five minutes. For each question: what is a node, what is a link, and where in your data does the link come from? If a link needs a join of two tables, write the join in words.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's answer for question 1</span>Node   a seller account
+Link   two accounts share a value in links.csv:
+       same device, same phone, or same payout account
+From   one row per account and thing used;
+       accounts that share a value are linked
+Not    messages between accounts: we have none</div>
+      </div>
+      <div class="step">
+        <p><strong>Draw one.</strong> Six minutes. Take eight to twelve real records and draw the graph by hand: circles for nodes, lines for links. Mark the group that surprises you.</p>
+        <div class="prompt-box good"><span class="label">★ What a Quillwork drawing showed</span>Accounts 383 to 388 share device dr4.
+Account 388 also used d-library.
+Through 388, the whole ring touches
+22 library users.
+
+Surprise: the ring and the library
+look like one big group.</div>
+      </div>
+      <div class="step">
+        <p><strong>Doubt each link.</strong> Five minutes. For each kind of link, write the honest reasons it could exist, and roughly how often. These become the traps your method must avoid.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's honest reasons</span>Same device    a household, the library computer
+Same phone     a couple, the market stall's shop phone
+Same payout    a joint account, the selling agency
+Base rate      36 of 400 accounts are fraud: 9%</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A question that is really a row</span>Which accounts have more than 10 refunds?
+Which sellers joined this month?
+
+Both are filters on one table.
+No link between two records is needed.
+A graph adds nothing to them.</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Finish your five questions and pick the one that matters most to your team.</li>
+      <li>Find the table, or tables, where its links live. Note the columns that hold the shared values.</li>
+      <li>Count roughly how many records you have and how many are the kind you hunt for. That is your base rate.</li>
+      <li>Bring the honest reasons list. Session 2 decides which links to trust.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A manager asks for a graph showing which sellers have the most refunds. What do you say?</p>
+      <button class="qopt" type="button">A · A graph is a good choice, because refunds are links</button>
+      <button class="qopt" type="button">B · A sorted table answers it, because no link is needed</button>
+      <button class="qopt" type="button">C · A graph is needed, because refunds come from buyers</button>
+      <button class="qopt" type="button">D · A table cannot answer it, because sellers are nodes</button>
+      <p class="qwhy">Most refunds is a count on each seller's own rows. A graph helps when the answer depends on what records share or how they connect.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A rule flags 30 accounts, and 8 of them are fraud. In all, 36 of 400 accounts are fraud. How good is the list?</p>
+      <button class="qopt" type="button">A · Poor, because 27% is far below half</button>
+      <button class="qopt" type="button">B · Good, because 8 frauds were found at once</button>
+      <button class="qopt" type="button">C · Useless, because 22 honest accounts were flagged</button>
+      <button class="qopt" type="button">D · About three times better than random, and still mostly honest</button>
+      <p class="qwhy">The base rate is 9%, so a random list of 30 holds about 3 frauds. 27% is three times better. It is also 73% honest accounts that a person must check.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Twenty-two accounts share one device. What should you do first?</p>
+      <button class="qopt" type="button">A · Find out what the device is before treating it as a clue</button>
+      <button class="qopt" type="button">B · Freeze all 22, because sharing a device is a sign of fraud</button>
+      <button class="qopt" type="button">C · Delete the device from the data, because it is noise</button>
+      <button class="qopt" type="button">D · Rank the 22 by degree, because the method will decide</button>
+      <p class="qwhy">A device shared by many can be a library computer or a shop. Knowing the honest reason tells you whether the link is evidence or noise, before any method runs.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Zachary observed 34 members of a karate club</span><span class="note">Girvan and Newman, PNAS 2002, summarising Zachary 1977, Journal of Anthropological Research 33(4)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Device aggregation as a weakness of attackers; honest accounts share IPs too</span><span class="note">Liu and others, GEM, 2018. The authors work at Ant Financial, which runs the payment platform they study</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">karate_club_graph and its club labels</span><span class="note">NetworkX 3.7 documentation, read 18 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">159 linked accounts, the five-device rule and its 30 accounts</span><span class="note">Calculated from the constructed Quillwork data by a written program</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Graph databases and queries</span><span class="note">In the course Knowledge Graphs</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Quillwork and its stories</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Node and link</b><span>A record, and what two records share.</span></div>
+      <div class="cheat-item"><b>Rows hide rings</b><span>Each account alone looks fine.</span></div>
+      <div class="cheat-item"><b>Four questions</b><span>Connected, important, grouped, next link.</span></div>
+      <div class="cheat-item"><b>Sharing is normal</b><span>Households, libraries, shops share too.</span></div>
+      <div class="cheat-item"><b>Base rate first</b><span>36 of 400 is 9%: judge every list against it.</span></div>
+      <div class="cheat-item"><b>A lead, not a verdict</b><span>A person checks before anything is frozen.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You know which questions need links. Session 2 builds the graph from tables, and shows that choosing which links count matters more than any algorithm.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 1 of 6 · learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="a2-build-the-graph-from-tables.html">Next: Build the graph from tables →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

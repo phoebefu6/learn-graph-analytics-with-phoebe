@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. Rank accounts in a graph four ways: degree, PageRank, closeness and betweenness. What each score measures, why the library computer tops the list, and why an important account is not the same as a suspicious one.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Four ways to be important - learn graph analytics with phoebe">
+<meta property="og:description" content="Session 3 of 6. Rank accounts in a graph four ways: degree, PageRank, closeness and betweenness. What each score measures, why the library computer tops the list, and why an important account is not the same as a suspicious one.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/courses/a3-four-ways-to-be-important.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Four ways to be important - learn graph analytics with phoebe">
+<meta name="twitter:description" content="Session 3 of 6. Rank accounts in a graph four ways: degree, PageRank, closeness and betweenness. What each score measures, why the library computer tops the list, and why an important account is not the same as a suspicious one.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 3 · Four ways to be important - learn graph analytics with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-graph-analytics-with-phoebe</a> / Session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Graph &amp; Network Analytics · Session 3 of 6</div>
+    <h1>Four ways to be <span class="accent">important</span></h1>
+    <p class="sub">Session 2 built Quillwork's graph. The first thing most people do with a graph is ask who is most important in it. There are four common answers, and each one measures something different. Today you learn what each score means at Quillwork, and when it points at an honest account.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Data analysts and data scientists</span>
+      <span class="chip audience">Light code, or the exercise alone</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Degree, PageRank, closeness and betweenness</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the centrality card</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">The example is still <strong>Quillwork, a constructed second-hand marketplace</strong>: 400 seller accounts, 36 of them in six fraud rings, so the <strong>base rate</strong> (how much fraud there is at all) is 9%. Each account is a <strong>node</strong>, and a <strong>link</strong> (or edge) joins two accounts that share a device or a payout account. A score that says how central a node is in the graph is called a <strong>centrality</strong>. <strong>Precision</strong> is how much of the fraud team's queue is fraud, and <strong>recall</strong> is how much of the fraud is in the queue. Quillwork, its accounts, rings and all results are constructed. The NetworkX documentation and the research quotes are real, read on 18 December 2026.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> A centrality card for your own graph: for each score, what a high value means in your data, an honest reason it could be high, what to use it for, and what never to use it for.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers degree</span>
+      <h2>Degree: count the links</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The simplest score counts each account's links. An account that shares things with many others gets a high degree. It is quick, easy to explain, and at Quillwork it puts a public computer near the top of the list.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: one account drawn in the middle with ten links to ten other accounts: its degree is 10. Right: a bar chart of the degree of all 400 Quillwork accounts with device and payout links. 247 accounts have degree 0, 60 have 1, 34 have 2, 35 have 3 to 8, 22 have 23, and 2 have 24 to 28. The bar of 22 is the library computer&#x27;s users.">
+        <defs>
+          <filter id="a3aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3aA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a3aB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a3aH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a3aL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a3aN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a3aS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a3aSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M200.0 138.0 L200.0 70.0" fill="none"/>
+          <path d="M192.9 140.3 L153.1 85.7" fill="none"/>
+          <path d="M188.6 146.3 L124.4 125.7" fill="none"/>
+          <path d="M188.6 153.7 L124.4 174.3" fill="none"/>
+          <path d="M192.9 159.7 L153.1 214.3" fill="none"/>
+          <path d="M200.0 162.0 L200.0 230.0" fill="none"/>
+          <path d="M207.1 159.7 L246.9 214.3" fill="none"/>
+          <path d="M211.4 153.7 L275.6 174.3" fill="none"/>
+          <path d="M211.4 146.3 L275.6 125.7" fill="none"/>
+          <path d="M207.1 140.3 L246.9 85.7" fill="none"/>
+          <circle cx="200" cy="150" r="9" fill="#1E40AF"/>
+          <circle cx="200" cy="58" r="9" fill="#DBE6FB"/>
+          <circle cx="146" cy="76" r="9" fill="#DBE6FB"/>
+          <circle cx="113" cy="122" r="9" fill="#DBE6FB"/>
+          <circle cx="113" cy="178" r="9" fill="#DBE6FB"/>
+          <circle cx="146" cy="224" r="9" fill="#DBE6FB"/>
+          <circle cx="200" cy="242" r="9" fill="#DBE6FB"/>
+          <circle cx="254" cy="224" r="9" fill="#DBE6FB"/>
+          <circle cx="287" cy="178" r="9" fill="#DBE6FB"/>
+          <circle cx="287" cy="122" r="9" fill="#DBE6FB"/>
+          <circle cx="254" cy="76" r="9" fill="#DBE6FB"/>
+          <path d="M420 40 L420 290" fill="none" stroke-dasharray="6 5"/>
+          <path d="M456 250 L850 250" fill="none" stroke="#C3CDE6"/>
+          <rect x="470" y="70" width="44" height="180" rx="6" fill="#DBE6FB"/>
+          <rect x="534" y="206" width="44" height="44" rx="6" fill="#DBE6FB"/>
+          <rect x="598" y="225" width="44" height="25" rx="6" fill="#DBE6FB"/>
+          <rect x="662" y="224" width="44" height="26" rx="6" fill="#DBE6FB"/>
+          <rect x="726" y="234" width="44" height="16" rx="6" fill="#CFF4F8"/>
+          <rect x="790" y="247" width="44" height="3" rx="6" fill="#DBE6FB"/>
+        </g>
+        <text class="a3aH" x="30" y="30">DEGREE = HOW MANY LINKS</text>
+        <text class="a3aL" x="200" y="276" text-anchor="middle">this account: degree 10</text>
+        <text class="a3aH" x="450" y="30">DEGREE OF ALL 400 ACCOUNTS</text>
+        <text class="a3aA" x="492" y="62" text-anchor="middle">247</text>
+        <text class="a3aS" x="492" y="268" text-anchor="middle">0</text>
+        <text class="a3aA" x="556" y="198" text-anchor="middle">60</text>
+        <text class="a3aS" x="556" y="268" text-anchor="middle">1</text>
+        <text class="a3aA" x="620" y="217" text-anchor="middle">34</text>
+        <text class="a3aS" x="620" y="268" text-anchor="middle">2</text>
+        <text class="a3aA" x="684" y="216" text-anchor="middle">35</text>
+        <text class="a3aS" x="684" y="268" text-anchor="middle">3 to 8</text>
+        <text class="a3aA" x="748" y="226" text-anchor="middle">22</text>
+        <text class="a3aS" x="748" y="268" text-anchor="middle">23</text>
+        <text class="a3aA" x="812" y="239" text-anchor="middle">2</text>
+        <text class="a3aS" x="812" y="268" text-anchor="middle">24 to 28</text>
+        <text class="a3aB" x="748" y="196" text-anchor="middle">library</text>
+        <text class="a3aS" x="653" y="290" text-anchor="middle">links per account, device and payout</text>
+        <text class="a3aN" x="30" y="312">Constructed. Each library user shares one computer with 23 other accounts, so each has degree 23.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the highest degrees at Quillwork belong to a public computer</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What degree measures<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The <strong>degree</strong> of a node is how many links it has. The NetworkX guide says: "The degree centrality for a node v is the fraction of nodes it is connected to." So <code>nx.degree_centrality(G)</code> divides the count by the number of other nodes, 399 at Quillwork. The order of accounts stays the same.</p><p>At Quillwork, degree is the number of other accounts that share a device or a payout account with you. It answers one question well: who shares with the most people?</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>The library computer tops the list<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Accounts</th><th>Degree</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>The 22 library users</td><td>23 each</td><td>21 other library users, plus one ring 4 mule and one ring 6 member who also used the computer</td></tr>
+            <tr><td>The ring 4 mule</td><td>28</td><td>Five other mules, plus the 23 library users</td></tr>
+            <tr><td>Most ring members</td><td>5</td><td>Five others on the same payout account or device</td></tr>
+            <tr><td>The selling agency</td><td>4 each</td><td>Four others on one business payout account</td></tr>
+          </tbody>
+        </table><p>One shared thing used by many people gives every one of them a high degree. Degree cannot tell a public place from a ring. It only counts.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Count things, not only links<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A library user has 23 links and only one shared thing. A ring 1 member has fewer links, and shares two things with some of them: a payout account and a device.</p><p>Two quick checks help. Count the shared things behind each account's links, as well as the links. And use the weights from session 2: the sum of an account's link weights is called its weighted degree, <code>G.degree(weight="weight")</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The top of the list.</strong> At constructed Quillwork, the head of the fraud team asked for the 40 most connected accounts, expecting the organisers of the rings. The data scientist sorted by degree. The first account was a ring 4 mule. The next 23 were the library computer's users and one ring 6 member. The fraud analyst knew the library at once, and asked a better question: connected to whom, and through what?</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers PageRank and closeness</span>
+      <h2>PageRank and closeness: important neighbours, short distances</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">PageRank says an account is important when important accounts link to it. Closeness says an account is important when it is near everyone else. Both were built for other kinds of network, and both need care with links that come from shared things.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: five web pages. Three pages link to the middle page with arrows, and the middle page links on to a fourth. A person stands above, a random surfer who follows links. Right: six accounts that share things, joined by plain lines with no direction.">
+        <defs>
+          <filter id="a3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3bH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a3bN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a3bS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a3bSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="60" width="90" height="56" rx="8" fill="#DBE6FB"/><path d="M40 78 L130 78"/><circle cx="51" cy="69" r="2"/><circle cx="60" cy="69" r="2"/>
+          <rect x="330" y="60" width="90" height="56" rx="8" fill="#DBE6FB"/><path d="M330 78 L420 78"/><circle cx="341" cy="69" r="2"/><circle cx="350" cy="69" r="2"/>
+          <rect x="40" y="214" width="90" height="56" rx="8" fill="#DBE6FB"/><path d="M40 232 L130 232"/><circle cx="51" cy="223" r="2"/><circle cx="60" cy="223" r="2"/>
+          <rect x="330" y="214" width="90" height="56" rx="8" fill="#DBE6FB"/><path d="M330 232 L420 232"/><circle cx="341" cy="223" r="2"/><circle cx="350" cy="223" r="2"/>
+          <rect x="180" y="136" width="100" height="64" rx="8" fill="#CFF4F8"/><path d="M180 154 L280 154"/><circle cx="191" cy="145" r="2"/><circle cx="200" cy="145" r="2"/>
+          <path d="M134 104 L176 140" marker-end="url(#a3bAr)"/>
+          <path d="M326 104 L284 140" marker-end="url(#a3bAr)"/>
+          <path d="M134 226 L176 196" marker-end="url(#a3bAr)"/>
+          <path d="M284 196 L326 226" marker-end="url(#a3bAr)"/>
+          <g transform="translate(208 52) scale(0.6)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M470 40 L470 280" fill="none" stroke-dasharray="6 5"/>
+          <path d="M551.8 87.6 L628.2 72.4" fill="none"/>
+          <path d="M544.5 101.1 L575.5 178.9" fill="none"/>
+          <path d="M645.9 80.4 L694.1 165.6" fill="none"/>
+          <path d="M591.9 188.6 L688.1 177.4" fill="none"/>
+          <path d="M752.8 105.6 L707.2 166.4" fill="none"/>
+          <path d="M764.8 107.0 L805.2 199.0" fill="none"/>
+          <path d="M711.5 179.5 L798.5 206.5" fill="none"/>
+          <circle cx="540" cy="90" r="9" fill="#DBE6FB"/>
+          <circle cx="640" cy="70" r="9" fill="#DBE6FB"/>
+          <circle cx="760" cy="96" r="9" fill="#DBE6FB"/>
+          <circle cx="580" cy="190" r="9" fill="#DBE6FB"/>
+          <circle cx="700" cy="176" r="9" fill="#DBE6FB"/>
+          <circle cx="810" cy="210" r="9" fill="#DBE6FB"/>
+        </g>
+        <text class="a3bH" x="30" y="30">WEB PAGES: LINKS HAVE A DIRECTION</text>
+        <text class="a3bS" x="196" y="84" text-anchor="end">a surfer</text>
+        <text class="a3bS" x="230" y="292" text-anchor="middle">many links in, from pages with links in: high rank</text>
+        <text class="a3bH" x="500" y="30">SHARED THINGS: NO DIRECTION</text>
+        <text class="a3bS" x="670" y="262" text-anchor="middle">a shared device links both ways</text>
+        <text class="a3bS" x="670" y="280" text-anchor="middle">so every link points in and out</text>
+        <text class="a3bN" x="30" y="312">Schematic. The surfer follows a link with probability 0.85 and jumps to any page with 0.15.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - PageRank was built for links with a direction</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>PageRank and the random surfer<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Imagine a person who starts on a random web page and keeps clicking links at random. Sometimes they get bored and jump to any page at all. A page's PageRank is the share of time this surfer spends on it. Pages that many well-visited pages link to score high.</p><p>Brin and Page wrote: "We usually set d to 0.85." That is the chance the surfer follows a link instead of jumping. NetworkX keeps it: "Damping parameter for PageRank, default=0.85." The call is <code>nx.pagerank(G)</code>. The guide also warns that the calculation "has no guarantee of convergence": it may not settle on an answer.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Closeness: near to everyone<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The NetworkX guide defines closeness as "the reciprocal of the average shortest path distance to u over all n-1 reachable nodes." In plain words: count the steps from an account to every account it can reach, take the average, and turn it upside down. Few steps on average means high closeness.</p><p>Closeness counts only the accounts you can reach. At Quillwork most accounts share nothing, so they reach no one. Closeness is not in the exercise below. <code>nx.closeness_centrality(G)</code> computes it if you want to try it on your own graph.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why direction matters<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A web page chooses its links. A link from a well-known page is a vote, and PageRank counts the votes. Shared-thing links have no direction and nobody chose them: if account A shares a device with B, then B shares it with A.</p><p>On a graph like that, PageRank still runs. It spreads each account's score over its neighbours, and big groups of linked accounts tend to collect a lot of it. It no longer measures votes. Ask what your links mean before you choose a score built for another kind of link.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The surfer who got bored.</strong> In 1998, Sergey Brin and Lawrence Page at Stanford described PageRank as part of a web search engine. They pictured a random surfer who clicks link after link and, now and then, gets bored and jumps to a random page. The chance of carrying on was a setting, d, and they wrote: "We usually set d to 0.85." Almost three decades later, NetworkX still uses 0.85 as its default.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers betweenness</span>
+      <h2>Betweenness: who sits on the bridges</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Betweenness asks how often an account lies on the shortest path between two others. Accounts that join two groups score high. At Quillwork the strongest bridges are made by an honest place, and a ring where everyone shares one thing has no bridge at all.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: two groups of accounts, the library users and ring 4, joined only through one account in the middle, the bridge. Right: ring 3, six accounts on one payout account, where every account is linked to every other, so no account lies between two others.">
+        <defs>
+          <filter id="a3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3cB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a3cH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a3cN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a3cS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a3cSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M154.5 140.5 L140.5 116.5" fill="none"/>
+          <path d="M150.5 144.5 L94.5 112.5" fill="none"/>
+          <path d="M149.0 150.0 L71.0 150.0" fill="none"/>
+          <path d="M150.5 155.5 L94.5 187.5" fill="none"/>
+          <path d="M154.5 159.5 L140.5 183.5" fill="none"/>
+          <path d="M124.0 107.0 L96.0 107.0" fill="none"/>
+          <path d="M125.5 112.5 L69.5 144.5" fill="none"/>
+          <path d="M129.5 116.5 L90.5 183.5" fill="none"/>
+          <path d="M135.0 118.0 L135.0 182.0" fill="none"/>
+          <path d="M79.5 116.5 L65.5 140.5" fill="none"/>
+          <path d="M85.0 118.0 L85.0 182.0" fill="none"/>
+          <path d="M90.5 116.5 L129.5 183.5" fill="none"/>
+          <path d="M65.5 159.5 L79.5 183.5" fill="none"/>
+          <path d="M69.5 155.5 L125.5 187.5" fill="none"/>
+          <path d="M96.0 193.0 L124.0 193.0" fill="none"/>
+          <circle cx="160" cy="150" r="8" fill="#DBE6FB"/>
+          <circle cx="135" cy="107" r="8" fill="#DBE6FB"/>
+          <circle cx="85" cy="107" r="8" fill="#DBE6FB"/>
+          <circle cx="60" cy="150" r="8" fill="#DBE6FB"/>
+          <circle cx="85" cy="193" r="8" fill="#DBE6FB"/>
+          <circle cx="135" cy="193" r="8" fill="#DBE6FB"/>
+          <path d="M414.5 140.5 L400.5 116.5" fill="none"/>
+          <path d="M410.5 144.5 L354.5 112.5" fill="none"/>
+          <path d="M409.0 150.0 L331.0 150.0" fill="none"/>
+          <path d="M410.5 155.5 L354.5 187.5" fill="none"/>
+          <path d="M414.5 159.5 L400.5 183.5" fill="none"/>
+          <path d="M384.0 107.0 L356.0 107.0" fill="none"/>
+          <path d="M385.5 112.5 L329.5 144.5" fill="none"/>
+          <path d="M389.5 116.5 L350.5 183.5" fill="none"/>
+          <path d="M395.0 118.0 L395.0 182.0" fill="none"/>
+          <path d="M339.5 116.5 L325.5 140.5" fill="none"/>
+          <path d="M345.0 118.0 L345.0 182.0" fill="none"/>
+          <path d="M350.5 116.5 L389.5 183.5" fill="none"/>
+          <path d="M325.5 159.5 L339.5 183.5" fill="none"/>
+          <path d="M329.5 155.5 L385.5 187.5" fill="none"/>
+          <path d="M356.0 193.0 L384.0 193.0" fill="none"/>
+          <circle cx="420" cy="150" r="8" fill="#DBE6FB"/>
+          <circle cx="395" cy="107" r="8" fill="#DBE6FB"/>
+          <circle cx="345" cy="107" r="8" fill="#DBE6FB"/>
+          <circle cx="320" cy="150" r="8" fill="#DBE6FB"/>
+          <circle cx="345" cy="193" r="8" fill="#DBE6FB"/>
+          <circle cx="395" cy="193" r="8" fill="#DBE6FB"/>
+          <path d="M228 148 L171 150" fill="none"/>
+          <path d="M229 143 L145 111" fill="none"/>
+          <path d="M252 148 L309 150" fill="none"/>
+          <path d="M251 143 L335 111" fill="none"/>
+          <circle cx="240" cy="150" r="9" fill="#CFF4F8"/>
+          <path d="M470 40 L470 280" fill="none" stroke-dasharray="6 5"/>
+          <path d="M664.6 76.0 L624.4 99.0" fill="none"/>
+          <path d="M669.0 80.4 L620.0 164.6" fill="none"/>
+          <path d="M675.0 82.0 L675.0 198.0" fill="none"/>
+          <path d="M681.0 80.4 L730.0 164.6" fill="none"/>
+          <path d="M685.4 76.0 L725.6 99.0" fill="none"/>
+          <path d="M614.0 117.0 L614.0 163.0" fill="none"/>
+          <path d="M620.0 115.4 L669.0 199.6" fill="none"/>
+          <path d="M624.4 111.0 L725.6 169.0" fill="none"/>
+          <path d="M626.0 105.0 L724.0 105.0" fill="none"/>
+          <path d="M624.4 181.0 L664.6 204.0" fill="none"/>
+          <path d="M626.0 175.0 L724.0 175.0" fill="none"/>
+          <path d="M624.4 169.0 L725.6 111.0" fill="none"/>
+          <path d="M685.4 204.0 L725.6 181.0" fill="none"/>
+          <path d="M681.0 199.6 L730.0 115.4" fill="none"/>
+          <path d="M736.0 163.0 L736.0 117.0" fill="none"/>
+          <circle cx="675" cy="70" r="9" fill="#DBE6FB"/>
+          <circle cx="614" cy="105" r="9" fill="#DBE6FB"/>
+          <circle cx="614" cy="175" r="9" fill="#DBE6FB"/>
+          <circle cx="675" cy="210" r="9" fill="#DBE6FB"/>
+          <circle cx="736" cy="175" r="9" fill="#DBE6FB"/>
+          <circle cx="736" cy="105" r="9" fill="#DBE6FB"/>
+        </g>
+        <text class="a3cH" x="30" y="30">A BRIDGE BETWEEN TWO GROUPS</text>
+        <text class="a3cB" x="240" y="100" text-anchor="middle">the bridge</text>
+        <text class="a3cS" x="110" y="236" text-anchor="middle">library users</text>
+        <text class="a3cS" x="370" y="236" text-anchor="middle">ring 4 mules</text>
+        <text class="a3cS" x="240" y="266" text-anchor="middle">one mule who also used the library computer</text>
+        <text class="a3cH" x="500" y="30">RING 3: ALL ON ONE PAYOUT ACCOUNT</text>
+        <text class="a3cS" x="675" y="248" text-anchor="middle">every pair is linked directly,</text>
+        <text class="a3cS" x="675" y="266" text-anchor="middle">so nobody is between: all score 0</text>
+        <text class="a3cN" x="30" y="290">Constructed, simplified: the real library has 22 users and ring 4 has six mules.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a bridge scores high; a tight ring scores zero</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What betweenness measures<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The NetworkX guide says: "Betweenness centrality of a node v is the sum of the fraction of all-pairs shortest paths that pass through v." Take every pair of accounts, find the shortest chains of links between them, and count how many pass through the account. The call is <code>nx.betweenness_centrality(G)</code>.</p><p>The idea is old. Linton Freeman published "A Set of Measures of Centrality Based on Betweenness" in the journal Sociometry, volume 40, issue 1, starting on page 35, in March 1977. NetworkX cites this paper for the idea.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Bridges at Quillwork<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Account</th><th>Why it is a bridge</th><th>Honest part</th></tr></thead>
+          <tbody>
+            <tr><td>The ring 4 mule</td><td>Joins ring 4 to the library users</td><td>It used a public computer</td></tr>
+            <tr><td>The last ring 6 member</td><td>Joins the ring 6 chain to the library users</td><td>It used the same computer</td></tr>
+            <tr><td>A household member</td><td>A person in two households joins both (constructed example)</td><td>All of it</td></tr>
+          </tbody>
+        </table><p>In the data, the two strongest bridges are ring accounts. What makes them bridges is an honest place. The mule's link to the library is the least suspicious thing it did. A ring where everyone shares one thing, such as ring 3 or ring 5, has no bridge, so every member scores 0.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Big graphs and weights<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Brandes' algorithm, which NetworkX uses, runs "in O(nm) and O(nm + n2 log n) time on unweighted and weighted networks, respectively". Here n is the number of nodes, m the number of links, and n2 means n squared. For millions of accounts that is slow, so NetworkX can sample: "If k is not None, use k sampled nodes as sources for the considered paths."</p><p>Watch the weights. The guide says: "Weights are used to calculate weighted shortest paths, so they are interpreted as distances." A weight of 2 from session 2 means a stronger link, but betweenness reads it as a longer one. Leave weights out, or turn them into distances first.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The chain that ended in the library.</strong> At constructed Quillwork, the fraud analyst sorted accounts by betweenness and found members of ring 6 near the top. Ring 6 is a chain: each member shares a device with the next, so every path along it passes through the members in the middle. The last member had once used the library computer, which made it the link between the chain and 22 honest strangers. The high score was real. What it pointed at was a public computer, and the fraud analyst wrote that next to the score.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The centrality card</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">First guess how the three scores will rank Quillwork's accounts, and test them in the exercise. Then compute degree by hand on a small drawing, fill a centrality card for your own graph, and let a partner find an honest account at the top.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: predict and try the three scores in the exercise, compute degree by hand on eight nodes, fill the centrality card, and let a partner name a high-scoring honest account.">
+        <defs>
+          <filter id="a3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3dB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a3dI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a3dL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a3dN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a3dS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a3dSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(46 36) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M110 28 L200 28 Q210 28 210 38 L210 58 Q210 68 200 68 L138 68 L120 82 L122 68 L110 68 Q100 68 100 58 L100 38 Q100 28 110 28 Z" fill="#FFFFFF"/>
+          <path d="M222 72 L256 72" marker-end="url(#a3dAr)"/>
+          <path d="M294.0 47.1 L324.0 44.9" fill="none"/>
+          <path d="M283.7 59.9 L288.3 92.1" fill="none"/>
+          <path d="M291.6 55.2 L342.4 92.8" fill="none"/>
+          <path d="M339.3 55.5 L348.7 88.5" fill="none"/>
+          <circle cx="282" cy="48" r="9" fill="#CFF4F8"/>
+          <circle cx="336" cy="44" r="9" fill="#DBE6FB"/>
+          <circle cx="290" cy="104" r="9" fill="#DBE6FB"/>
+          <circle cx="352" cy="100" r="9" fill="#DBE6FB"/>
+          <path d="M380 72 L416 72" marker-end="url(#a3dAr)"/>
+          <path d="M440 28 L494 28 L510 44 L510 116 L440 116 Z" fill="#DBE6FB"/><path d="M494 28 L494 44 L510 44"/><path d="M452 58 L498 58" stroke="#4A5672" stroke-width="1.4"/><path d="M452 71 L484 71" stroke="#4A5672" stroke-width="1.4"/><path d="M452 84 L498 84" stroke="#4A5672" stroke-width="1.4"/><path d="M452 97 L484 97" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M530 72 L566 72" marker-end="url(#a3dAr)"/>
+          <g transform="translate(590 36) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M656 28 L816 28 Q826 28 826 38 L826 58 Q826 68 816 68 L684 68 L666 82 L668 68 L656 68 Q646 68 646 58 L646 38 Q646 28 656 28 Z" fill="#FFFFFF"/>
+        </g>
+        <text class="a3dI" x="112" y="52.0">Degree wins?</text>
+        <text class="a3dL" x="110" y="166" text-anchor="middle">Predict and try</text>
+        <text class="a3dS" x="110" y="184" text-anchor="middle">7 min</text>
+        <text class="a3dB" x="316" y="166" text-anchor="middle">Degree by hand</text>
+        <text class="a3dS" x="316" y="184" text-anchor="middle">4 min</text>
+        <text class="a3dL" x="475" y="166" text-anchor="middle">Fill the card</text>
+        <text class="a3dS" x="475" y="184" text-anchor="middle">8 min</text>
+        <text class="a3dI" x="658" y="52.0">This one is honest.</text>
+        <text class="a3dL" x="706" y="166" text-anchor="middle">Name one</text>
+        <text class="a3dS" x="706" y="184" text-anchor="middle">3 min</text>
+        <text class="a3dN" x="30" y="222">A score you cannot explain in your own data should not rank anyone.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - predict, count, fill, challenge</figcaption>
+    </figure>
+
+    <div id="gra-bench" data-mode="rank"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Predict and try.</strong> Seven minutes. Write down the order you expect: which of degree, PageRank and betweenness will put the most fraud into a queue of 40? Then try the three in the exercise, and read each result against the base rate of 9%. With Python, run <code>hunt.py</code> in <a href="https://github.com/phoebefu6/learn-graph-analytics-with-phoebe/tree/main/starter">the starter</a> with <code>--method degree</code>, <code>pagerank</code> or <code>betweenness</code>.</p>
+        <div class="prompt-box good"><span class="label">★ The three scores, after you have tried</span>Device and payout links, queue of 40.
+Score         Precision  Recall  Caught
+degree           45%      50%    18/36
+betweenness      25%      28%    10/36
+PageRank         23%      25%     9/36
+At random: 9%.
+
+All three beat random. None passes the bar.
+Degree fills half the queue with library users.
+Betweenness finds bridges and chains; tight rings
+score 0. Rings are groups, not hubs: session 4
+looks for groups and does much better.</div>
+      </div>
+      <div class="step">
+        <p><strong>Degree by hand.</strong> Four minutes. Take eight nodes from the drawing you made in session 1. Count the links of each node and write the number beside it. Circle the highest. Then ask: is it high because of a ring, or because of a shared place?</p>
+        <div class="prompt-box good"><span class="label">★ Eight Quillwork accounts, counted by hand</span>Six ring 4 mules (m1 to m6) on one device,
+two library users (L1, L2) on the library computer.
+m6 used both.
+
+m1 to m5   5 links each (the other mules)
+m6         7 links (5 mules, L1, L2)   highest
+L1, L2     2 links each (each other, m6)
+
+In the full graph, L1 and L2 have degree 23.
+A small drawing hides what the crowd adds.</div>
+      </div>
+      <div class="step">
+        <p><strong>Fill the centrality card.</strong> Eight minutes. One row for each score you might use on your own graph. Say what a high value means in your data, an honest reason it could be high, what you would use it for, and what you would never use it for.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's centrality card</span>DEGREE
+High means   shares with many accounts
+Honest       the library computer, the agency account
+Use for      finding public things to drop
+Never for    a fraud score on its own
+
+PAGERANK
+High means   linked to other well-linked accounts
+Honest       big honest groups collect score
+Use for      links with a direction, such as payments
+Never for    shared-thing links, which have none
+
+BETWEENNESS
+High means   joins two groups
+Honest       one visit to a public computer
+Use for      finding bridges for a person to check
+Never for    ranking tight rings: they all score 0
+
+CLOSENESS (not in the exercise)
+High means   few steps to everyone it can reach
+Honest       a member of a big public group
+Never for    graphs where most accounts reach no one</div>
+      </div>
+      <div class="step">
+        <p><strong>Name one.</strong> Three minutes. A partner looks at your top five accounts for one score and names one that could be high for an honest reason. Write that reason into the card.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A card that ranks suspicion</span>Score       Meaning
+degree      the more links, the more suspicious
+PageRank    the most important accounts are
+            the ring leaders
+
+No honest reasons. The library users and
+the selling agency are now the top suspects.</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Compute degree and betweenness for your own graph from session 2. List the top ten accounts for each.</li>
+      <li>For each of those accounts, write what shared thing gives it the score, and whether an honest reason explains it.</li>
+      <li>Find one tight group in your graph where every member links to every other. Check that its members have betweenness 0.</li>
+      <li>Bring your centrality card. Session 4 stops ranking single accounts and looks for groups.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · The 22 accounts with the highest degree all used one library computer. What should you do?</p>
+      <button class="qopt" type="button">A · Send all 22 to the fraud team, because degree found them</button>
+      <button class="qopt" type="button">B · Treat the computer as a public thing before ranking again</button>
+      <button class="qopt" type="button">C · Switch to PageRank, because it ignores public computers</button>
+      <button class="qopt" type="button">D · Raise the queue to 60, so the rings also get a place</button>
+      <p class="qwhy">A public thing gives everyone who used it a high degree. Find it and drop it, as in session 2, then rank again. PageRank and a longer queue do not remove the crowd.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">2 · Ring 3's six accounts all share one payout account. Their betweenness is 0. Why?</p>
+      <button class="qopt" type="button">A · Betweenness ignores payout links and counts only devices</button>
+      <button class="qopt" type="button">B · The ring is too small for betweenness to be calculated</button>
+      <button class="qopt" type="button">C · Every pair is linked directly, so no member is between two others</button>
+      <button class="qopt" type="button">D · The library computer takes all the shortest paths in the graph</button>
+      <p class="qwhy">When every member links to every other, the shortest path between any two is the direct link. No member lies on it, so every member scores 0. Tight rings are invisible to betweenness.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A colleague wants to use PageRank to find ring leaders in the shared-device graph. What do you say?</p>
+      <button class="qopt" type="button">A · Shared links have no direction, so PageRank does not measure votes</button>
+      <button class="qopt" type="button">B · PageRank is the best score, because search engines use it</button>
+      <button class="qopt" type="button">C · PageRank works, if the damping factor is set to 0.5</button>
+      <button class="qopt" type="button">D · PageRank finds leaders, because important accounts link to them</button>
+      <p class="qwhy">PageRank was built for links somebody chose, such as web links. Shared-thing links have no direction and nobody chose them. At Quillwork, PageRank does worst of the three scores in the exercise.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Degree, closeness, PageRank and betweenness definitions; damping 0.85; sampling with k; weights read as distances</span><span class="note">NetworkX 3.7 documentation, read 18 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">We usually set d to 0.85</span><span class="note">Brin and Page, 1998, archived copy of the Stanford page</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A Set of Measures of Centrality Based on Betweenness</span><span class="note">Freeman, Sociometry 40(1), from page 35, 1977</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">O(nm) time for betweenness</span><span class="note">Brandes, Journal of Mathematical Sociology, 2001</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Degrees, bridges and the three scores in the exercise</span><span class="note">Calculated from the constructed Quillwork data by a written program; NetworkX gives the same results</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Quillwork and its stories</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Degree</b><span>How many links. Public things win.</span></div>
+      <div class="cheat-item"><b>PageRank</b><span>Built for links with a direction.</span></div>
+      <div class="cheat-item"><b>Closeness</b><span>Few steps to everyone reachable.</span></div>
+      <div class="cheat-item"><b>Betweenness</b><span>On the paths between groups.</span></div>
+      <div class="cheat-item"><b>Weights are distances</b><span>For betweenness, a strong link is a long one.</span></div>
+      <div class="cheat-item"><b>Important is not suspicious</b><span>Scores find hubs. Rings are groups.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Every score ranked single accounts, and none passed the bar. Rings are groups, so session 4 looks for groups: connected groups first, then communities.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 3 of 6 · learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a2-build-the-graph-from-tables.html">← Prev: Build the graph from tables</a> &nbsp;·&nbsp; <a href="a4-find-the-rings.html">Next: Find the rings →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/ring-data.js?v=1"></script>
+<script src="../assets/ring-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

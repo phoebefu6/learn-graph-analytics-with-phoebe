@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Turn a table of accounts and the things they use into a graph: two-part graphs and their projection, which kinds of link find rings and which bring in honest sharing, weights, and what to drop before any method runs.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Build the graph from tables - learn graph analytics with phoebe">
+<meta property="og:description" content="Session 2 of 6. Turn a table of accounts and the things they use into a graph: two-part graphs and their projection, which kinds of link find rings and which bring in honest sharing, weights, and what to drop before any method runs.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/courses/a2-build-the-graph-from-tables.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build the graph from tables - learn graph analytics with phoebe">
+<meta name="twitter:description" content="Session 2 of 6. Turn a table of accounts and the things they use into a graph: two-part graphs and their projection, which kinds of link find rings and which bring in honest sharing, weights, and what to drop before any method runs.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 2 · Build the graph from tables - learn graph analytics with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-graph-analytics-with-phoebe</a> / Session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Graph &amp; Network Analytics · Session 2 of 6</div>
+    <h1>Build the graph <span class="accent">from tables</span></h1>
+    <p class="sub">Nobody hands you a graph. You build it from tables, and every choice you make while building it decides what any method can find later. Today you turn rows into links, test which kinds of link find Quillwork's rings, and write down which links you trust and which you drop.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Data analysts and data scientists</span>
+      <span class="chip audience">Light code, or the exercise alone</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Rows to a graph, which links count, what to drop</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the link table</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">The example is still <strong>Quillwork, a constructed second-hand marketplace</strong>: 400 seller accounts, 36 of them in six fraud rings, so the <strong>base rate</strong> (how much fraud there is at all) is 9%. A <strong>node</strong> is one account or one thing, and a <strong>link</strong> (or edge) is a connection between two nodes. A <strong>connected group</strong> holds the nodes that can reach each other through links. <strong>Precision</strong> is how much of the fraud team's queue is fraud, and <strong>recall</strong> is how much of the fraud is in the queue. Quillwork, its accounts, rings and all results are constructed. The NetworkX documentation and the research quotes are real, read on 18 December 2026.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> A link table for your own data: each kind of link, where it comes from, the honest reasons it could exist, and whether you trust it, weight it down or drop it, with one line on why.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers rows to a graph</span>
+      <h2>From rows to a graph</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Quillwork's data has one row for each account and each thing it uses: a device, a phone or a payout account. That table is already a graph with two kinds of node. You turn it into a graph of accounts by linking two accounts whenever they share a thing.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: rows of a table with three columns, account, kind and value. Middle: the same rows as a two-part graph, four accounts on the left and three things on the right, a device, a phone and a payout account. Right: the account graph after projection. Accounts A and B share two things, so their link has weight 2 and is drawn thicker.">
+        <defs>
+          <filter id="a2aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2aA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a2aB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a2aH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a2aL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a2aN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a2aS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a2aSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="88" y="50" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="146" y="50" width="60" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="82" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="88" y="82" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="146" y="82" width="60" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="114" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="88" y="114" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="146" y="114" width="60" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="146" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="88" y="146" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="146" y="146" width="60" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="178" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="88" y="178" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="146" y="178" width="60" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="30" y="210" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="88" y="210" width="50" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="146" y="210" width="60" height="22" rx="6" fill="#DBE6FB"/>
+          <path d="M222 140 L262 140" marker-end="url(#a2aAr)"/>
+          <circle cx="312" cy="70" r="9" fill="#DBE6FB"/>
+          <circle cx="312" cy="120" r="9" fill="#DBE6FB"/>
+          <circle cx="312" cy="170" r="9" fill="#DBE6FB"/>
+          <circle cx="312" cy="220" r="9" fill="#DBE6FB"/>
+          <rect x="460" y="52" width="64" height="44" rx="8" fill="#DBE6FB"/><path d="M460 70 L524 70"/><circle cx="471" cy="61" r="2"/><circle cx="480" cy="61" r="2"/>
+          <rect x="476" y="118" width="32" height="50" rx="11" fill="#DBE6FB"/><path d="M483.0 159 L501.0 159"/>
+          <path d="M460 199 L460 225 C460 237 524 237 524 225 L524 199 Z" fill="#DBE6FB"/><ellipse cx="492.0" cy="199" rx="32.0" ry="9" fill="#FFFFFF"/>
+          <path d="M325 70 L455 74" fill="none"/>
+          <path d="M325 75 L455 206" fill="none"/>
+          <path d="M325 117 L455 80" fill="none"/>
+          <path d="M325 124 L455 212" fill="none"/>
+          <path d="M325 166 L455 86" fill="none"/>
+          <path d="M325 172 L471 140" fill="none"/>
+          <path d="M325 218 L471 152" fill="none"/>
+          <path d="M548 140 L590 140" marker-end="url(#a2aAr)"/>
+          <path d="M682 90 L786 90" fill="none" stroke="#1D4ED8" stroke-width="5"/>
+          <path d="M674 102 L732 158" fill="none"/>
+          <path d="M796 102 L748 158" fill="none"/>
+          <path d="M740 182 L740 214" fill="none"/>
+          <circle cx="664" cy="90" r="9" fill="#CFF4F8"/>
+          <circle cx="806" cy="90" r="9" fill="#CFF4F8"/>
+          <circle cx="740" cy="170" r="9" fill="#CFF4F8"/>
+          <circle cx="740" cy="226" r="9" fill="#CFF4F8"/>
+        </g>
+        <text class="a2aH" x="30" y="30">1 ROWS</text>
+        <text class="a2aS" x="55" y="264" text-anchor="middle">account</text>
+        <text class="a2aS" x="113" y="264" text-anchor="middle">kind</text>
+        <text class="a2aS" x="176" y="264" text-anchor="middle">value</text>
+        <text class="a2aH" x="280" y="30">2 TWO-PART GRAPH</text>
+        <text class="a2aL" x="294" y="74" text-anchor="end">A</text>
+        <text class="a2aL" x="294" y="124" text-anchor="end">B</text>
+        <text class="a2aL" x="294" y="174" text-anchor="end">C</text>
+        <text class="a2aL" x="294" y="224" text-anchor="end">D</text>
+        <text class="a2aS" x="312" y="264" text-anchor="middle">accounts</text>
+        <text class="a2aS" x="492" y="264" text-anchor="middle">things</text>
+        <text class="a2aB" x="620" y="30">3 ACCOUNT GRAPH</text>
+        <text class="a2aL" x="650" y="94" text-anchor="end">A</text>
+        <text class="a2aL" x="822" y="94">B</text>
+        <text class="a2aL" x="756" y="174">C</text>
+        <text class="a2aL" x="756" y="230">D</text>
+        <text class="a2aA" x="735" y="76" text-anchor="middle">weight 2</text>
+        <text class="a2aA" x="688" y="140" text-anchor="end">1</text>
+        <text class="a2aA" x="792" y="140">1</text>
+        <text class="a2aA" x="728" y="202" text-anchor="end">1</text>
+        <text class="a2aS" x="735" y="264" text-anchor="middle">linked if they share a thing</text>
+        <text class="a2aN" x="30" y="304">Schematic. A and B share a device and a payout account; C shares the device with them and a phone with D.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a table of rows becomes a two-part graph, then a graph of accounts</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Two kinds of node, then one<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A graph with two kinds of node, where links only join one kind to the other, is called <strong>bipartite</strong>, or two-part. Here one side is accounts, the other side is things. Account 1 uses device <code>dh0</code>: that row is one link.</p><p>The fraud team asks about accounts, so you <strong>project</strong> the graph onto accounts. The NetworkX guide says the accounts "are connected in G if they have a common neighbor in B." In plain words: two accounts are linked when they share a thing. In NetworkX that is <code>bipartite.projected_graph</code>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Quillwork in numbers<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Step</th><th>Count</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Rows in <code>links.csv</code></td><td>1,208</td><td>408 device rows, 400 phone rows, 400 payout rows</td></tr>
+            <tr><td>Different things</td><td>1,058</td><td>Most things are used by one account only</td></tr>
+            <tr><td>Things shared by two or more accounts</td><td>81</td><td>Only these make links</td></tr>
+            <tr><td>Account links, all three kinds</td><td>445</td><td>After projection onto accounts</td></tr>
+            <tr><td>Account links, device and payout only</td><td>430</td><td>The graph sessions 3 and 4 use</td></tr>
+          </tbody>
+        </table><p>Notice how few things are shared. A thing used by one account makes no link at all. The whole graph comes from 81 shared things.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Weights: how much two accounts share<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two accounts can share more than one thing. <code>bipartite.weighted_projected_graph</code> keeps that count, "with weights representing the number of shared neighbors". A weight of 2 means two shared things.</p><p>If you build the links yourself with a join of the table to itself on kind and value, you get the same graph: one row for each pair of accounts and shared thing. Joins in pandas are taught in <a href="https://phoebefu6.github.io/learn-python-data-analysis-with-phoebe/">Python Data Analysis</a>. Count the rows for each pair, and you have the weight.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The links nobody had built.</strong> At constructed Quillwork, the data scientist was asked for a graph of seller accounts. There was no table of links to load. There were three tables: devices seen at login, phones used to sign up, and payout accounts. The data scientist stacked them into one long table, one row per account and thing, and let the projection do the rest. The first version took an afternoon. Deciding which of the three kinds to keep took the next two weeks.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers which links count</span>
+      <h2>Which links count</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Every kind of link brings in rings, and every kind also brings in people who share for honest reasons. Which links you keep decides what any method can find. Choosing them matters more than choosing the method.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three columns, one for each kind of thing: a device, a phone and a payout account. Under each, a small ring of fraud accounts and a small group of honest accounts both connect to the thing. Device: rings 1, 2, 4 and 6, and households and the library. Phone: ring 5, and the market stall and some couples. Payout: rings 1, 2, 3, 5 and 6, and joint accounts and the selling agency. On the right, a bar chart: with device links alone and a queue of 40, 30% of the queue is fraud and 33% of the fraud is caught, against 9% at random.">
+        <defs>
+          <filter id="a2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2bA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a2bB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a2bH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a2bL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a2bN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a2bS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a2bSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="75" y="46" width="70" height="46" rx="8" fill="#DBE6FB"/><path d="M75 64 L145 64"/><circle cx="86" cy="55" r="2"/><circle cx="95" cy="55" r="2"/>
+          <path d="M104 102 L70 132" fill="none"/>
+          <path d="M116 102 L150 132" fill="none"/>
+          <path d="M57.1 152.7 L48.9 167.3" fill="none"/>
+          <path d="M66.9 152.7 L75.1 167.3" fill="none"/>
+          <path d="M54.0 176.0 L70.0 176.0" fill="none"/>
+          <circle cx="62" cy="144" r="7" fill="#CFF4F8"/>
+          <circle cx="44" cy="176" r="7" fill="#CFF4F8"/>
+          <circle cx="80" cy="176" r="7" fill="#CFF4F8"/>
+          <path d="M153.1 152.7 L144.9 167.3" fill="none"/>
+          <path d="M162.9 152.7 L171.1 167.3" fill="none"/>
+          <path d="M150.0 176.0 L166.0 176.0" fill="none"/>
+          <circle cx="158" cy="144" r="7" fill="#DBE6FB"/>
+          <circle cx="140" cy="176" r="7" fill="#DBE6FB"/>
+          <circle cx="176" cy="176" r="7" fill="#DBE6FB"/>
+          <rect x="274" y="42" width="32" height="52" rx="11" fill="#DBE6FB"/><path d="M281.0 85 L299.0 85"/>
+          <path d="M284 102 L250 132" fill="none"/>
+          <path d="M296 102 L330 132" fill="none"/>
+          <path d="M237.1 152.7 L228.9 167.3" fill="none"/>
+          <path d="M246.9 152.7 L255.1 167.3" fill="none"/>
+          <path d="M234.0 176.0 L250.0 176.0" fill="none"/>
+          <circle cx="242" cy="144" r="7" fill="#CFF4F8"/>
+          <circle cx="224" cy="176" r="7" fill="#CFF4F8"/>
+          <circle cx="260" cy="176" r="7" fill="#CFF4F8"/>
+          <path d="M333.1 152.7 L324.9 167.3" fill="none"/>
+          <path d="M342.9 152.7 L351.1 167.3" fill="none"/>
+          <path d="M330.0 176.0 L346.0 176.0" fill="none"/>
+          <circle cx="338" cy="144" r="7" fill="#DBE6FB"/>
+          <circle cx="320" cy="176" r="7" fill="#DBE6FB"/>
+          <circle cx="356" cy="176" r="7" fill="#DBE6FB"/>
+          <path d="M438 55 L438 83 C438 95 502 95 502 83 L502 55 Z" fill="#DBE6FB"/><ellipse cx="470.0" cy="55" rx="32.0" ry="9" fill="#FFFFFF"/>
+          <path d="M464 102 L430 132" fill="none"/>
+          <path d="M476 102 L510 132" fill="none"/>
+          <path d="M417.1 152.7 L408.9 167.3" fill="none"/>
+          <path d="M426.9 152.7 L435.1 167.3" fill="none"/>
+          <path d="M414.0 176.0 L430.0 176.0" fill="none"/>
+          <circle cx="422" cy="144" r="7" fill="#CFF4F8"/>
+          <circle cx="404" cy="176" r="7" fill="#CFF4F8"/>
+          <circle cx="440" cy="176" r="7" fill="#CFF4F8"/>
+          <path d="M513.1 152.7 L504.9 167.3" fill="none"/>
+          <path d="M522.9 152.7 L531.1 167.3" fill="none"/>
+          <path d="M510.0 176.0 L526.0 176.0" fill="none"/>
+          <circle cx="518" cy="144" r="7" fill="#DBE6FB"/>
+          <circle cx="500" cy="176" r="7" fill="#DBE6FB"/>
+          <circle cx="536" cy="176" r="7" fill="#DBE6FB"/>
+          <path d="M580 40 L580 270" fill="none" stroke-dasharray="6 5"/>
+          <rect x="604" y="74" width="20" height="22" rx="6" fill="#F2F6FE"/>
+          <rect x="604" y="132" width="66" height="22" rx="6" fill="#CFF4F8"/>
+          <rect x="604" y="190" width="73" height="22" rx="6" fill="#DBE6FB"/>
+        </g>
+        <text class="a2bH" x="110" y="30" text-anchor="middle">DEVICE</text>
+        <text class="a2bB" x="62" y="206" text-anchor="middle">ring</text>
+        <text class="a2bS" x="158" y="206" text-anchor="middle">honest</text>
+        <text class="a2bL" x="110" y="236" text-anchor="middle">rings 1, 2, 4, 6</text>
+        <text class="a2bS" x="110" y="254" text-anchor="middle">households, library</text>
+        <text class="a2bH" x="290" y="30" text-anchor="middle">PHONE</text>
+        <text class="a2bB" x="242" y="206" text-anchor="middle">ring</text>
+        <text class="a2bS" x="338" y="206" text-anchor="middle">honest</text>
+        <text class="a2bL" x="290" y="236" text-anchor="middle">ring 5</text>
+        <text class="a2bS" x="290" y="254" text-anchor="middle">stall, some couples</text>
+        <text class="a2bH" x="470" y="30" text-anchor="middle">PAYOUT ACCOUNT</text>
+        <text class="a2bB" x="422" y="206" text-anchor="middle">ring</text>
+        <text class="a2bS" x="518" y="206" text-anchor="middle">honest</text>
+        <text class="a2bL" x="470" y="236" text-anchor="middle">rings 1, 2, 3, 5, 6</text>
+        <text class="a2bS" x="470" y="254" text-anchor="middle">joint accounts, agency</text>
+        <text class="a2bH" x="604" y="30">DEVICE LINKS ALONE, QUEUE 40</text>
+        <text class="a2bS" x="604" y="66">at random</text>
+        <text class="a2bA" x="632" y="90">9%</text>
+        <text class="a2bS" x="604" y="124">precision: queue that is fraud</text>
+        <text class="a2bA" x="678" y="148">30%</text>
+        <text class="a2bS" x="604" y="182">recall: fraud that is caught</text>
+        <text class="a2bA" x="685" y="206">33%</text>
+        <text class="a2bN" x="30" y="304">Constructed. Connected groups, groups over 15 score 0. Better than random, and far from the bar.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every kind of link brings rings and honest sharing</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Each kind, and its honest twin<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Kind of link</th><th>Rings that share it</th><th>Honest groups that share it</th></tr></thead>
+          <tbody>
+            <tr><td>Device</td><td>Rings 1, 2, 4 and 6</td><td>40 households (2 or 3 accounts), the library computer (22 accounts)</td></tr>
+            <tr><td>Phone</td><td>Ring 5</td><td>The market stall's shop phone (6 accounts), some couples</td></tr>
+            <tr><td>Payout account</td><td>Rings 1, 2, 3, 5 and 6</td><td>Joint accounts in 14 households, the selling agency (5 accounts)</td></tr>
+          </tbody>
+        </table><p>No kind is clean. The question is which kind gives you most rings for the fewest honest groups, and whether a method can tell them apart.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>One number, read against the base rate<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Take device links alone. Rank connected groups by size, with groups over 15 counted as public places, and send the top 40 accounts to the fraud team. 30% of that queue is fraud, and it holds 33% of all fraud.</p><p>30% is more than three times the base rate of 9%, so device links carry real signal. It is still far from the bar of 60% precision and 75% recall. The library computer joins two rings into one large group, and households fill the queue. You will find the other six choices yourself in the exercise below.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Two shared things are stronger than one<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Use the weights. With all three kinds, 48 of Quillwork's 445 account links have a weight of 2 or more. 29 of those 48 are inside rings, and the other 19 are households. Among the 397 links of weight 1, only 52 are inside rings.</p><p>So a link of weight 2 is far more often a ring than a link of weight 1. It is not proof: a couple with one laptop and a joint account shares two things too. Weight is a way to rank links, and the honest reasons still apply.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The phone that was a shop.</strong> At constructed Quillwork, the fraud analyst added phone links to the graph because a phone number is harder to fake than a device. The first new group to appear had six accounts on one phone. It looked like a ring. It was a market stall: six family members who each sold under their own name and used the stall's phone for every sign-up. The fraud analyst wrote the stall into the honest reasons list, next to the library.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers what to drop</span>
+      <h2>What to drop, and how to check</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Some links tell you nothing about fraud, because they join everybody. Find them before any method runs. Four kinds are common: public things, very common values, stale links, and groups too big to be a ring.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four panels. A public thing: a library computer with many people around it. A very common value: a phone with the number 000 linked to many accounts. A stale link: a device joined to an account by a dashed line, last used two years ago. A group too big: eighteen accounts inside a dashed outline, which counts as a public place.">
+        <defs>
+          <filter id="a2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2cA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a2cB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a2cH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a2cN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a2cS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+          .a2cV { font: 800 18px Inter, sans-serif; fill: #1E3A8A; }
+        </style>
+        <g filter="url(#a2cSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="94" y="90" width="62" height="42" rx="8" fill="#DBE6FB"/><path d="M94 108 L156 108"/><circle cx="105" cy="99" r="2"/><circle cx="114" cy="99" r="2"/>
+          <g transform="translate(36 52) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(72 44) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(156 44) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(192 52) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(36 144) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(72 152) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(156 152) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(192 144) scale(0.5)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <rect x="314" y="46" width="36" height="58" rx="11" fill="#DBE6FB"/><path d="M323.0 95 L341.0 95"/>
+          <path d="M332 110 L262 156" fill="none"/>
+          <path d="M332 110 L290 156" fill="none"/>
+          <path d="M332 110 L318 156" fill="none"/>
+          <path d="M332 110 L346 156" fill="none"/>
+          <path d="M332 110 L374 156" fill="none"/>
+          <path d="M332 110 L402 156" fill="none"/>
+          <circle cx="262" cy="166" r="7" fill="#DBE6FB"/>
+          <circle cx="290" cy="166" r="7" fill="#DBE6FB"/>
+          <circle cx="318" cy="166" r="7" fill="#DBE6FB"/>
+          <circle cx="346" cy="166" r="7" fill="#DBE6FB"/>
+          <circle cx="374" cy="166" r="7" fill="#DBE6FB"/>
+          <circle cx="402" cy="166" r="7" fill="#DBE6FB"/>
+          <rect x="470" y="56" width="64" height="44" rx="8" fill="#DBE6FB"/><path d="M470 74 L534 74"/><circle cx="481" cy="65" r="2"/><circle cx="490" cy="65" r="2"/>
+          <path d="M538 104 L598 156" fill="none" stroke-dasharray="6 5"/>
+          <circle cx="608" cy="166" r="9" fill="#DBE6FB"/>
+          <path d="M664 48 L850 48 L850 184 L664 184 Z" fill="none" stroke-dasharray="6 5"/>
+          <circle cx="684" cy="72" r="6" fill="#DBE6FB"/>
+          <circle cx="684" cy="106" r="6" fill="#DBE6FB"/>
+          <circle cx="684" cy="140" r="6" fill="#DBE6FB"/>
+          <circle cx="714" cy="72" r="6" fill="#DBE6FB"/>
+          <circle cx="714" cy="106" r="6" fill="#DBE6FB"/>
+          <circle cx="714" cy="140" r="6" fill="#DBE6FB"/>
+          <circle cx="744" cy="72" r="6" fill="#DBE6FB"/>
+          <circle cx="744" cy="106" r="6" fill="#DBE6FB"/>
+          <circle cx="744" cy="140" r="6" fill="#DBE6FB"/>
+          <circle cx="774" cy="72" r="6" fill="#DBE6FB"/>
+          <circle cx="774" cy="106" r="6" fill="#DBE6FB"/>
+          <circle cx="774" cy="140" r="6" fill="#DBE6FB"/>
+          <circle cx="804" cy="72" r="6" fill="#DBE6FB"/>
+          <circle cx="804" cy="106" r="6" fill="#DBE6FB"/>
+          <circle cx="804" cy="140" r="6" fill="#DBE6FB"/>
+          <circle cx="834" cy="72" r="6" fill="#DBE6FB"/>
+          <circle cx="834" cy="106" r="6" fill="#DBE6FB"/>
+          <circle cx="834" cy="140" r="6" fill="#DBE6FB"/>
+        </g>
+        <text class="a2cH" x="30" y="30">PUBLIC THING</text>
+        <text class="a2cS" x="125" y="214" text-anchor="middle">the library computer:</text>
+        <text class="a2cS" x="125" y="232" text-anchor="middle">24 accounts use it</text>
+        <text class="a2cB" x="125" y="260" text-anchor="middle">drop the thing</text>
+        <text class="a2cH" x="250" y="30">COMMON VALUE</text>
+        <text class="a2cV" x="362" y="82">000</text>
+        <text class="a2cS" x="332" y="214" text-anchor="middle">a default phone, 000,</text>
+        <text class="a2cS" x="332" y="232" text-anchor="middle">typed by many sellers</text>
+        <text class="a2cB" x="332" y="260" text-anchor="middle">drop the value</text>
+        <text class="a2cH" x="456" y="30">STALE LINK</text>
+        <text class="a2cA" x="520" y="140" text-anchor="end">2 years</text>
+        <text class="a2cS" x="546" y="214" text-anchor="middle">a device last used</text>
+        <text class="a2cS" x="546" y="232" text-anchor="middle">two years ago</text>
+        <text class="a2cB" x="546" y="260" text-anchor="middle">drop or weight down</text>
+        <text class="a2cH" x="662" y="30">TOO BIG A GROUP</text>
+        <text class="a2cS" x="757" y="214" text-anchor="middle">a group over 15 is</text>
+        <text class="a2cS" x="757" y="232" text-anchor="middle">a public place</text>
+        <text class="a2cB" x="757" y="260" text-anchor="middle">score it 0</text>
+        <text class="a2cN" x="30" y="290">The library is in the Quillwork data. The 000 phone and the stale device are constructed examples.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four kinds of link that join everybody</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four kinds of link to drop<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Kind</th><th>How to find it</th><th>At Quillwork</th></tr></thead>
+          <tbody>
+            <tr><td>Public thing</td><td>Count accounts per thing; look at the biggest</td><td>The library computer, used by 24 accounts</td></tr>
+            <tr><td>Very common value</td><td>Look at the most frequent values of each kind</td><td>A default phone such as 000 (constructed example)</td></tr>
+            <tr><td>Stale link</td><td>Keep the date a thing was last used</td><td>A device last used two years ago (constructed example)</td></tr>
+            <tr><td>Group too big to be a ring</td><td>Set a ceiling above the largest ring you know</td><td>Over 15 accounts scores 0 in the exercise</td></tr>
+          </tbody>
+        </table><p>Dropping a public thing removes its links. Some of them belonged to rings: one ring 4 mule and one ring 6 member also used the library computer. That is acceptable, because their other links remain.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Researchers met the same trap<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Researchers at Ant Financial built a graph method to find malicious accounts on their payment platform. They name "two fundamental weaknesses of attackers, i.e. device aggregation and activity aggregation": many accounts on few devices, acting at the same time.</p><p>They also warn: "It is quite common that normal accounts share the same IP address with malicious accounts due to the noisy data, or the IP address comes from a common proxy." A common proxy is the network version of the library computer. The authors work at the payment platform they study, so they describe their own system and their own data.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Check before and after you drop<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Before: list the 20 things shared by the most accounts, for each kind. Look at each one. A name such as a library, a shop or an office explains most of them.</p><p>After: count how many fraud accounts you know of lost all their links. If a confirmed ring disappears, your drop rule was too wide. Write the rule and the count into the link table, so the next person can check it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Shared IP addresses at a payment platform.</strong> In 2018, a team at Ant Financial published GEM, a method that finds malicious accounts from the devices and activity they share. Their data came from their own payment platform. They found that attackers give themselves away by using many accounts on few devices. In the same paper they warned that honest accounts often share an IP address with malicious ones, through noisy data or a common proxy. The clue that finds attackers also links honest people.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The link table</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">First guess which links work best, and test all seven choices in the exercise. Then write the link table for your own data: any table of people or accounts and what they share. If you have none, use Quillwork's. Paper is enough.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: predict which links will work best, try all seven link choices in the exercise, write the link table for your own data, and let a partner challenge one link you trust.">
+        <defs>
+          <filter id="a2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2dB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a2dI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a2dL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a2dN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a2dS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a2dSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(50 36) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M114 28 L190 28 Q200 28 200 38 L200 58 Q200 68 190 68 L142 68 L124 82 L126 68 L114 68 Q104 68 104 58 L104 38 Q104 28 114 28 Z" fill="#FFFFFF"/>
+          <path d="M212 72 L248 72" marker-end="url(#a2dAr)"/>
+          <path d="M287.9 48.7 L318.1 45.3" fill="none"/>
+          <path d="M324.9 54.9 L309.1 89.1" fill="none"/>
+          <path d="M281.9 60.5 L298.1 89.5" fill="none"/>
+          <path d="M316.0 99.2 L354.0 96.8" fill="none"/>
+          <circle cx="276" cy="50" r="9" fill="#CFF4F8"/>
+          <circle cx="330" cy="44" r="9" fill="#CFF4F8"/>
+          <circle cx="304" cy="100" r="9" fill="#CFF4F8"/>
+          <circle cx="366" cy="96" r="9" fill="#DBE6FB"/>
+          <path d="M392 72 L428 72" marker-end="url(#a2dAr)"/>
+          <path d="M450 28 L504 28 L520 44 L520 116 L450 116 Z" fill="#DBE6FB"/><path d="M504 28 L504 44 L520 44"/><path d="M462 58 L508 58" stroke="#4A5672" stroke-width="1.4"/><path d="M462 71 L494 71" stroke="#4A5672" stroke-width="1.4"/><path d="M462 84 L508 84" stroke="#4A5672" stroke-width="1.4"/><path d="M462 97 L494 97" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M540 72 L576 72" marker-end="url(#a2dAr)"/>
+          <g transform="translate(596 36) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M662 28 L812 28 Q822 28 822 38 L822 58 Q822 68 812 68 L690 68 L672 82 L674 68 L662 68 Q652 68 652 58 L652 38 Q652 28 662 28 Z" fill="#FFFFFF"/>
+        </g>
+        <text class="a2dI" x="116" y="52.0">Payout?</text>
+        <text class="a2dL" x="105" y="166" text-anchor="middle">Predict</text>
+        <text class="a2dS" x="105" y="184" text-anchor="middle">3 min</text>
+        <text class="a2dB" x="320" y="166" text-anchor="middle">Try all seven</text>
+        <text class="a2dS" x="320" y="184" text-anchor="middle">6 min</text>
+        <text class="a2dL" x="485" y="166" text-anchor="middle">Write the table</text>
+        <text class="a2dS" x="485" y="184" text-anchor="middle">9 min</text>
+        <text class="a2dI" x="664" y="52.0">Could it be honest?</text>
+        <text class="a2dL" x="710" y="166" text-anchor="middle">Challenge one</text>
+        <text class="a2dS" x="710" y="184" text-anchor="middle">4 min</text>
+        <text class="a2dN" x="30" y="222">A link you cannot defend should not reach the method.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - predict, try, write, challenge</figcaption>
+    </figure>
+
+    <div id="gra-bench" data-mode="links"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Predict.</strong> Three minutes. Before you click, write down which choice of links you expect to work best, and which worst, and why. Use what you know about the honest groups.</p>
+        <div class="prompt-box good"><span class="label">★ One Quillwork prediction</span>Best   payout accounts: hardest to share by accident
+Worst  phones: the market stall shares one
+Unsure device links: rings 4 and 6 need them,
+       and the library comes in with them</div>
+      </div>
+      <div class="step">
+        <p><strong>Try all seven.</strong> Six minutes. In the exercise, switch the link choices one at a time: each kind alone, each pair, all three. Note the precision and recall for each, and compare them with 9%. With Python, <a href="https://github.com/phoebefu6/learn-graph-analytics-with-phoebe/tree/main/starter">the starter</a> gives the same numbers: run <code>hunt.py</code> with <code>--method component --queue 40</code> and a different <code>--links</code> each time.</p>
+        <div class="prompt-box good"><span class="label">★ All seven, after you have tried</span>Connected groups, queue 40, groups over 15 score 0.
+Links                  Precision  Recall  Caught
+payout                    68%      75%    27/36
+phone + payout            68%      75%    27/36
+device + payout           60%      67%    24/36
+all three                 60%      67%    24/36
+device + phone            40%      44%    16/36
+device                    30%      33%    12/36
+phone                     15%      17%     6/36
+At random: 9%.
+
+Payout links pass the bar alone, and miss ring 4
+and half of ring 6. Device links bring in the
+library, which swallows rings 4 and 6 here.
+Session 4 shows a method that splits them out.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the link table.</strong> Nine minutes. One row for each kind of link in your own data. Where does it come from, what honest reasons could explain it, and do you trust it, weight it down, or drop it? Add one line on why, with a number where you have one.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's link table</span>Kind     From             Honest reasons          Decision
+device   login records    households, library     trust; drop
+                          computer (24 accounts)  the library
+phone    sign-up form     couples, market stall   weight down
+                          (6 on one shop phone)
+payout   payout settings  joint accounts (14      trust
+                          households), agency (5)
+any      -                a value used by many,   drop over 15
+                          such as 000             accounts
+Why      payout alone: 68% of the queue is fraud,
+         against 9% at random</div>
+      </div>
+      <div class="step">
+        <p><strong>Challenge one.</strong> Four minutes. A partner picks one link you trust and names an honest reason it could exist that you did not list. Add it to the table, and say whether it changes your decision.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A link table that trusts everything</span>Kind     Decision
+all      trust: more links, more signal
+
+No honest reasons, no counts, no drop rule.
+The library computer and the market stall
+are now inside the graph as if they were rings.</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Build the long table for your own data: one row per record and thing used, with three columns: id, kind, value.</li>
+      <li>For each kind, list the 20 values shared by the most records. Name what each one is, if you can.</li>
+      <li>Project the table onto records, with weights. Count the links of weight 1 and of weight 2 or more.</li>
+      <li>Bring your link table. Session 3 ranks the records in this graph and asks what each score really means.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Payout links alone give a queue that is 68% fraud. Device links alone give 30%. What should you conclude?</p>
+      <button class="qopt" type="button">A · Device links are useless, so remove them from every design</button>
+      <button class="qopt" type="button">B · Payout links are proof of fraud, so freeze every shared account</button>
+      <button class="qopt" type="button">C · Payout links work better here, and device links still beat random</button>
+      <button class="qopt" type="button">D · Both numbers are wrong, because 68% is below the 75% recall bar</button>
+      <p class="qwhy">The base rate is 9%, so 30% is more than three times better than random. Payout links work better at Quillwork because few honest groups share one. Neither number makes a single link proof.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · One device is used by 24 accounts. Two of them are in known rings. What do you do with the device?</p>
+      <button class="qopt" type="button">A · Drop the device, and check the two ring accounts keep other links</button>
+      <button class="qopt" type="button">B · Keep the device, because two ring accounts make it a fraud device</button>
+      <button class="qopt" type="button">C · Freeze all 24 accounts, because rings use public computers</button>
+      <button class="qopt" type="button">D · Give the device weight 2, because it is used by many accounts</button>
+      <p class="qwhy">A thing used by many people links everybody, so it tells you little. The two ring accounts are linked to their rings through other things, so dropping the public device costs little.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Two accounts share a device and a payout account. How strong is that link?</p>
+      <button class="qopt" type="button">A · Proof of fraud, because honest people never share two things</button>
+      <button class="qopt" type="button">B · As strong as one shared thing, because a link is a link</button>
+      <button class="qopt" type="button">C · Weak, because two shared things usually mean a data error</button>
+      <button class="qopt" type="button">D · Stronger than one shared thing, and a couple could share both</button>
+      <p class="qwhy">At Quillwork, 29 of the 48 links of weight 2 or more are inside rings. The other 19 are households. A higher weight ranks a link higher. It does not prove anything.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Projection: connected if they have a common neighbour; weights as the number of shared neighbours</span><span class="note">NetworkX 3.7 documentation, bipartite projection, read 18 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Device aggregation as a weakness of attackers; honest accounts share IPs and proxies</span><span class="note">Liu and others, GEM, 2018. The authors work at Ant Financial, which runs the payment platform they study</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">1,208 rows, 81 shared things, 445 and 430 links, weights, and all seven link choices</span><span class="note">Calculated from the constructed Quillwork data by a written program; NetworkX gives the same results</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Joins and grouping in pandas</span><span class="note">In the course Python Data Analysis</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Quillwork, the 000 phone, the stale device and the stories</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Rows are a graph</b><span>One row per account and thing used.</span></div>
+      <div class="cheat-item"><b>Project onto accounts</b><span>Linked when they share a thing.</span></div>
+      <div class="cheat-item"><b>Weights</b><span>How many things two accounts share.</span></div>
+      <div class="cheat-item"><b>Every kind is mixed</b><span>Rings and honest groups share it.</span></div>
+      <div class="cheat-item"><b>Drop what joins everyone</b><span>Public things, common values, stale links.</span></div>
+      <div class="cheat-item"><b>Read against 9%</b><span>30% is three times random, not 30% accurate.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>You have a graph and a table of the links you trust. Session 3 ranks the accounts in it four ways, and shows that the most important account is often not the most suspicious.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 2 of 6 · learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a1-when-the-answer-is-in-the-links.html">← Prev: When the answer is in the links</a> &nbsp;·&nbsp; <a href="a3-four-ways-to-be-important.html">Next: Four ways to be important →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/ring-data.js?v=1"></script>
+<script src="../assets/ring-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

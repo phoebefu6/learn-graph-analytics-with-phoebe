@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. Find fraud rings in a graph of accounts: connected groups and their limits, communities with Louvain and Leiden, resolution and random order, and how to check a group before anyone acts on it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Find the rings - learn graph analytics with phoebe">
+<meta property="og:description" content="Session 4 of 6. Find fraud rings in a graph of accounts: connected groups and their limits, communities with Louvain and Leiden, resolution and random order, and how to check a group before anyone acts on it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/courses/a4-find-the-rings.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Find the rings - learn graph analytics with phoebe">
+<meta name="twitter:description" content="Session 4 of 6. Find fraud rings in a graph of accounts: connected groups and their limits, communities with Louvain and Leiden, resolution and random order, and how to check a group before anyone acts on it.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 4 · Find the rings - learn graph analytics with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-graph-analytics-with-phoebe</a> / Session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Graph &amp; Network Analytics · Session 4 of 6</div>
+    <h1>Find <span class="accent">the rings</span></h1>
+    <p class="sub">Sessions 2 and 3 built the graph and ranked single accounts. Rings are groups, so this session looks for groups: first the simple kind, everything that is connected, then communities, where many links sit inside and few go out. Then you hunt all six of Quillwork's rings in the exercise.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Advanced-practical</span>
+      <span class="chip audience">Data analysts and data scientists</span>
+      <span class="chip audience">Light code, or the exercise alone</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Connected groups, communities, and what a group proves</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the Ring Hunt</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">The example is still <strong>Quillwork, a constructed second-hand marketplace</strong>: 400 seller accounts, 36 of them in six fraud rings, so the <strong>base rate</strong> is 9%. Two accounts are linked when they share a device, a phone or a payout account. A <strong>connected group</strong> holds every account you can reach by following links. A <strong>community</strong> is a group with many links inside and few going out. The exercise on this page calculates 105 designs by written rules. Quillwork and its results are made up. The NetworkX documentation and the research quotes are real, read on 18 December 2026.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> A ring-hunt design with real numbers: which links, which method, the size above which a group counts as a public place, the queue for the fraud team, its precision and recall, and how you would check one flagged group.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers connected groups</span>
+      <h2>Connected groups are simple, and one link joins too much</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The simplest group is everything that is connected. It needs no settings and gives the same answer every time. Its weakness is that one shared link is enough to join two groups. A single mule who once used the library computer puts a whole ring inside the library.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The library computer with 22 honest accounts around it. Ring 4 is joined to it through one mule who also used the library computer, and ring 6, a chain, is joined through its last member. A dashed line around all of them marks one connected group of 34 accounts.">
+        <defs>
+          <filter id="a4aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4aN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a4aR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a4aS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a4aSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M140 46 L848 46 L848 304 L140 304 Z" fill="none" stroke-dasharray="6 5" stroke="#991B1B"/>
+          <rect x="222" y="138" width="56" height="40" rx="8" fill="#DBE6FB"/><path d="M222 156 L278 156"/><circle cx="233" cy="147" r="2"/><circle cx="242" cy="147" r="2"/>
+          <rect x="582" y="88" width="36" height="26" rx="8" fill="#DBE6FB"/><path d="M582 106 L618 106"/><circle cx="593" cy="97" r="2"/><circle cx="602" cy="97" r="2"/>
+          <path d="M250.0 78.0 L250.0 120.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M226.9 81.6 L239.0 121.8" fill="none" stroke="#C3CDE6"/>
+          <path d="M205.5 91.3 L228.8 126.3" fill="none" stroke="#C3CDE6"/>
+          <path d="M187.7 106.4 L220.0 133.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M175.2 125.9 L213.8 142.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M168.9 148.2 L210.6 153.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M168.9 171.4 L210.3 164.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M175.0 193.7 L212.9 175.6" fill="none" stroke="#C3CDE6"/>
+          <path d="M187.5 213.4 L218.9 185.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M205.3 228.6 L227.8 193.1" fill="none" stroke="#C3CDE6"/>
+          <path d="M226.8 238.4 L238.4 198.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M250.0 242.0 L250.0 200.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M273.2 238.4 L261.6 198.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M294.7 228.6 L272.2 193.1" fill="none" stroke="#C3CDE6"/>
+          <path d="M312.5 213.4 L281.1 185.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M325.0 193.7 L287.1 175.6" fill="none" stroke="#C3CDE6"/>
+          <path d="M331.1 171.4 L289.7 164.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M331.1 148.2 L289.4 153.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M324.8 125.9 L286.2 142.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M312.3 106.4 L280.0 133.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M294.5 91.3 L271.2 126.3" fill="none" stroke="#C3CDE6"/>
+          <path d="M273.1 81.6 L261.0 121.8" fill="none" stroke="#C3CDE6"/>
+          <path d="M565.5 89.2 L580.6 94.4" fill="none"/>
+          <path d="M579.0 129.0 L588.6 116.2" fill="none"/>
+          <path d="M621.0 129.0 L611.4 116.2" fill="none"/>
+          <path d="M634.5 89.2 L619.4 94.4" fill="none"/>
+          <path d="M600.0 64.0 L600.0 80.0" fill="none"/>
+          <path d="M422 111 L282 150" fill="none"/>
+          <path d="M442 106 L552 100" fill="none"/>
+          <path d="M414 232 L282 172" fill="none"/>
+          <path d="M433.9 237.6 L500.1 248.4" fill="none"/>
+          <path d="M519.8 247.8 L580.2 234.2" fill="none"/>
+          <path d="M599.8 234.2 L660.2 247.8" fill="none"/>
+          <path d="M679.8 247.8 L740.2 234.2" fill="none"/>
+          <path d="M759.7 234.5 L810.3 247.5" fill="none"/>
+          <circle cx="250" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="224" cy="72" r="7" fill="#DBE6FB"/>
+          <circle cx="200" cy="83" r="7" fill="#DBE6FB"/>
+          <circle cx="180" cy="100" r="7" fill="#DBE6FB"/>
+          <circle cx="166" cy="122" r="7" fill="#DBE6FB"/>
+          <circle cx="159" cy="147" r="7" fill="#DBE6FB"/>
+          <circle cx="159" cy="173" r="7" fill="#DBE6FB"/>
+          <circle cx="166" cy="198" r="7" fill="#DBE6FB"/>
+          <circle cx="180" cy="220" r="7" fill="#DBE6FB"/>
+          <circle cx="200" cy="237" r="7" fill="#DBE6FB"/>
+          <circle cx="224" cy="248" r="7" fill="#DBE6FB"/>
+          <circle cx="250" cy="252" r="7" fill="#DBE6FB"/>
+          <circle cx="276" cy="248" r="7" fill="#DBE6FB"/>
+          <circle cx="300" cy="237" r="7" fill="#DBE6FB"/>
+          <circle cx="320" cy="220" r="7" fill="#DBE6FB"/>
+          <circle cx="334" cy="198" r="7" fill="#DBE6FB"/>
+          <circle cx="341" cy="173" r="7" fill="#DBE6FB"/>
+          <circle cx="341" cy="147" r="7" fill="#DBE6FB"/>
+          <circle cx="334" cy="122" r="7" fill="#DBE6FB"/>
+          <circle cx="320" cy="100" r="7" fill="#DBE6FB"/>
+          <circle cx="300" cy="83" r="7" fill="#DBE6FB"/>
+          <circle cx="276" cy="72" r="7" fill="#DBE6FB"/>
+          <circle cx="556" cy="86" r="7" fill="#DBE6FB"/>
+          <circle cx="573" cy="137" r="7" fill="#DBE6FB"/>
+          <circle cx="627" cy="137" r="7" fill="#DBE6FB"/>
+          <circle cx="644" cy="86" r="7" fill="#DBE6FB"/>
+          <circle cx="600" cy="54" r="7" fill="#DBE6FB"/>
+          <circle cx="820" cy="250" r="7" fill="#DBE6FB"/>
+          <circle cx="750" cy="232" r="7" fill="#DBE6FB"/>
+          <circle cx="670" cy="250" r="7" fill="#DBE6FB"/>
+          <circle cx="590" cy="232" r="7" fill="#DBE6FB"/>
+          <circle cx="510" cy="250" r="7" fill="#DBE6FB"/>
+          <circle cx="432" cy="108" r="7" fill="#DBE6FB"/>
+          <circle cx="424" cy="236" r="7" fill="#DBE6FB"/>
+        </g>
+        <text class="a4aS" x="250" y="278" text-anchor="middle">library computer: 22 honest accounts</text>
+        <text class="a4aS" x="660" y="72">ring 4: mules on one device</text>
+        <text class="a4aS" x="560" y="288">ring 6: a chain of shared devices</text>
+        <text class="a4aR" x="140" y="30">ONE CONNECTED GROUP: 34 ACCOUNTS</text>
+        <text class="a4aN" x="30" y="326">Constructed. Device and payout links. Over 15 accounts, a group counts as a public place and scores 0.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one shared computer puts two rings inside the library</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>How a connected group works<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Start at any account. Follow every link, then every link of those accounts, until nothing new appears. Everything you reached is one connected group. NetworkX calls it a connected component: <code>nx.connected_components(G)</code> gives "A set of nodes in one connected component of the graph."</p><p>It has no settings, no randomness, and it is fast. Use it first. It tells you which accounts are tied together at all, and how big the groups are.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why size alone misleads<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Connected group at Quillwork, device and payout links</th><th>Accounts</th><th>What it really is</th></tr></thead>
+          <tbody>
+            <tr><td>The library, ring 4 and ring 6</td><td>34</td><td>22 honest people and two rings, joined by two accounts</td></tr>
+            <tr><td>Rings 1 and 2</td><td>12</td><td>Two rings run by one organiser</td></tr>
+            <tr><td>Rings 3 and 5</td><td>6 each</td><td>Each ring alone</td></tr>
+            <tr><td>Households</td><td>2 or 3</td><td>Families</td></tr>
+          </tbody>
+        </table><p>A rule of thumb helps: a group much bigger than any ring you have seen is probably a public place. In the exercise, a group of more than 15 accounts scores 0. Even so, ranking connected groups by size catches 24 of the 36 fraud accounts in a queue of 40, because rings 4 and 6 are lost inside the library.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Paths, for the follow-up<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Once a group is flagged, the fraud analyst asks how two accounts are connected. <code>nx.shortest_path(G, a, b)</code> gives the chain of shared things between them.</p><p>Write that chain into the case file. "Shares a device with an account that shares a payout account with a known ring" is evidence a person can check. "Is in group 17" is not.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The ring inside the library.</strong> At constructed Quillwork, the first group search used connected groups with device and payout links. The biggest group had 34 accounts, so the fraud analyst opened it expecting a large ring. It was mostly the town library. Hidden in it were six mule accounts on one device, joined to the library because one mule had once checked payouts there, and a chain of six more accounts. One honest-looking link had made two rings disappear into a crowd.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers communities</span>
+      <h2>Communities: many links inside, few going out</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A community method asks a better question than who is connected. It asks which accounts have more links among themselves than chance would give them. The library, ring 4 and ring 6 then come apart, because the two bridges are only a few links among many.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same accounts as before. Now three dashed outlines: the library community with 24 accounts, including the two accounts that used the library computer; ring 4 as a community of five; ring 6 as a community of five.">
+        <defs>
+          <filter id="a4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="10" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4bB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a4bN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a4bS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a4bSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M140 40 L450 40 L450 300 L140 300 Z" fill="none" stroke-dasharray="6 5"/>
+          <path d="M530 34 L672 34 L672 164 L530 164 Z" fill="none" stroke-dasharray="6 5" stroke="#1D4ED8"/>
+          <path d="M490 206 L846 206 L846 276 L490 276 Z" fill="none" stroke-dasharray="6 5" stroke="#1D4ED8"/>
+          <rect x="222" y="138" width="56" height="40" rx="8" fill="#DBE6FB"/><path d="M222 156 L278 156"/><circle cx="233" cy="147" r="2"/><circle cx="242" cy="147" r="2"/>
+          <rect x="582" y="88" width="36" height="26" rx="8" fill="#CFF4F8"/><path d="M582 106 L618 106"/><circle cx="593" cy="97" r="2"/><circle cx="602" cy="97" r="2"/>
+          <path d="M250.0 78.0 L250.0 120.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M226.9 81.6 L239.0 121.8" fill="none" stroke="#C3CDE6"/>
+          <path d="M205.5 91.3 L228.8 126.3" fill="none" stroke="#C3CDE6"/>
+          <path d="M187.7 106.4 L220.0 133.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M175.2 125.9 L213.8 142.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M168.9 148.2 L210.6 153.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M168.9 171.4 L210.3 164.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M175.0 193.7 L212.9 175.6" fill="none" stroke="#C3CDE6"/>
+          <path d="M187.5 213.4 L218.9 185.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M205.3 228.6 L227.8 193.1" fill="none" stroke="#C3CDE6"/>
+          <path d="M226.8 238.4 L238.4 198.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M250.0 242.0 L250.0 200.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M273.2 238.4 L261.6 198.0" fill="none" stroke="#C3CDE6"/>
+          <path d="M294.7 228.6 L272.2 193.1" fill="none" stroke="#C3CDE6"/>
+          <path d="M312.5 213.4 L281.1 185.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M325.0 193.7 L287.1 175.6" fill="none" stroke="#C3CDE6"/>
+          <path d="M331.1 171.4 L289.7 164.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M331.1 148.2 L289.4 153.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M324.8 125.9 L286.2 142.5" fill="none" stroke="#C3CDE6"/>
+          <path d="M312.3 106.4 L280.0 133.2" fill="none" stroke="#C3CDE6"/>
+          <path d="M294.5 91.3 L271.2 126.3" fill="none" stroke="#C3CDE6"/>
+          <path d="M273.1 81.6 L261.0 121.8" fill="none" stroke="#C3CDE6"/>
+          <path d="M565.5 89.2 L580.6 94.4" fill="none"/>
+          <path d="M579.0 129.0 L588.6 116.2" fill="none"/>
+          <path d="M621.0 129.0 L611.4 116.2" fill="none"/>
+          <path d="M634.5 89.2 L619.4 94.4" fill="none"/>
+          <path d="M600.0 64.0 L600.0 80.0" fill="none"/>
+          <path d="M422 111 L282 150" fill="none"/>
+          <path d="M442 106 L552 100" fill="none"/>
+          <path d="M414 232 L282 172" fill="none"/>
+          <path d="M433.9 237.6 L500.1 248.4" fill="none"/>
+          <path d="M519.8 247.8 L580.2 234.2" fill="none"/>
+          <path d="M599.8 234.2 L660.2 247.8" fill="none"/>
+          <path d="M679.8 247.8 L740.2 234.2" fill="none"/>
+          <path d="M759.7 234.5 L810.3 247.5" fill="none"/>
+          <circle cx="250" cy="68" r="7" fill="#DBE6FB"/>
+          <circle cx="224" cy="72" r="7" fill="#DBE6FB"/>
+          <circle cx="200" cy="83" r="7" fill="#DBE6FB"/>
+          <circle cx="180" cy="100" r="7" fill="#DBE6FB"/>
+          <circle cx="166" cy="122" r="7" fill="#DBE6FB"/>
+          <circle cx="159" cy="147" r="7" fill="#DBE6FB"/>
+          <circle cx="159" cy="173" r="7" fill="#DBE6FB"/>
+          <circle cx="166" cy="198" r="7" fill="#DBE6FB"/>
+          <circle cx="180" cy="220" r="7" fill="#DBE6FB"/>
+          <circle cx="200" cy="237" r="7" fill="#DBE6FB"/>
+          <circle cx="224" cy="248" r="7" fill="#DBE6FB"/>
+          <circle cx="250" cy="252" r="7" fill="#DBE6FB"/>
+          <circle cx="276" cy="248" r="7" fill="#DBE6FB"/>
+          <circle cx="300" cy="237" r="7" fill="#DBE6FB"/>
+          <circle cx="320" cy="220" r="7" fill="#DBE6FB"/>
+          <circle cx="334" cy="198" r="7" fill="#DBE6FB"/>
+          <circle cx="341" cy="173" r="7" fill="#DBE6FB"/>
+          <circle cx="341" cy="147" r="7" fill="#DBE6FB"/>
+          <circle cx="334" cy="122" r="7" fill="#DBE6FB"/>
+          <circle cx="320" cy="100" r="7" fill="#DBE6FB"/>
+          <circle cx="300" cy="83" r="7" fill="#DBE6FB"/>
+          <circle cx="276" cy="72" r="7" fill="#DBE6FB"/>
+          <circle cx="556" cy="86" r="7" fill="#CFF4F8"/>
+          <circle cx="573" cy="137" r="7" fill="#CFF4F8"/>
+          <circle cx="627" cy="137" r="7" fill="#CFF4F8"/>
+          <circle cx="644" cy="86" r="7" fill="#CFF4F8"/>
+          <circle cx="600" cy="54" r="7" fill="#CFF4F8"/>
+          <circle cx="820" cy="250" r="7" fill="#CFF4F8"/>
+          <circle cx="750" cy="232" r="7" fill="#CFF4F8"/>
+          <circle cx="670" cy="250" r="7" fill="#CFF4F8"/>
+          <circle cx="590" cy="232" r="7" fill="#CFF4F8"/>
+          <circle cx="510" cy="250" r="7" fill="#CFF4F8"/>
+          <circle cx="432" cy="108" r="7" fill="#CFF4F8"/>
+          <circle cx="424" cy="236" r="7" fill="#CFF4F8"/>
+        </g>
+        <text class="a4bS" x="250" y="278" text-anchor="middle">library community: 24</text>
+        <text class="a4bB" x="686" y="72">ring 4: 5</text>
+        <text class="a4bS" x="686" y="90">one mule stays</text>
+        <text class="a4bS" x="686" y="106">with the library</text>
+        <text class="a4bB" x="668" y="294" text-anchor="middle">ring 6: 5</text>
+        <text class="a4bN" x="30" y="326">Constructed. Louvain on device and payout links. NetworkX gives the same sizes with seeds 0, 1 and 2.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the same accounts, split into three communities</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What Louvain does<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Louvain is the most used community method. Its authors describe it: "Our method is a heuristic method that is based on modularity optimization." Modularity counts the links inside each community and compares them with what you would expect if links were placed at random. A heuristic is a method that finds a good answer quickly, without promising the best one.</p><p>It is fast. The authors report that "identifying communities in a 118 million nodes network took only 152 minutes". In NetworkX it is <code>nx.community.louvain_communities(G, seed=1)</code>.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two settings that change the answer<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Resolution.</strong> The NetworkX guide says: "Higher resolution produces smaller communities. Low resolution produces larger communities." The default is 1. Rings are small, so a higher resolution can help, and it can also cut a ring in two.</p><p><strong>Order.</strong> The guide also says: "The order in which the nodes are considered can affect the final output. In the algorithm the ordering happens using a random shuffle." Fix the <code>seed</code> so a result can be repeated, and run a few seeds to see whether the groups stay the same. At Quillwork, seeds 0, 1 and 2 give the same communities.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Small groups in a big graph<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Modularity has a known blind spot. Fortunato and Barthelemy showed that "modularity optimization may fail to identify modules smaller than a scale which depends on the total size of the network". In a graph of millions of accounts, a ring of six can be merged into a bigger community.</p><p>That is why rings 1 and 2 stay together here, and why large graphs are often split first, for example into connected groups, before communities are searched inside each one.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>152 minutes.</strong> In 2008, Vincent Blondel and three colleagues in Belgium published the method now called Louvain. They wanted communities in networks far too big for the methods of the time. They reported that "identifying communities in a 118 million nodes network took only 152 minutes". That speed made Louvain the default in many tools, including NetworkX. How well connected its groups really are was measured only eleven years later, by the authors of Leiden.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers checking a group</span>
+      <h2>A community is a lead, not a verdict</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A community method always returns groups, even in a graph with no rings at all. So every flagged group must be checked: what holds it together, whether it stays when the seed changes, and whether an honest reason explains it. Researchers also disagree about which method to trust.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: a Louvain community drawn as one dashed outline that holds two triangles with no link between them, because the account that joined them moved to another community. Right: Leiden splits the same accounts into two connected communities.">
+        <defs>
+          <filter id="a4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4cB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a4cN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a4cR { font: 800 11px Inter, sans-serif; fill: #991B1B; }
+          .a4cS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a4cSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M44 56 L384 56 L384 214 L44 214 Z" fill="none" stroke-dasharray="6 5" stroke="#991B1B"/>
+          <path d="M107.4 96.2 L138.6 85.8" fill="none"/>
+          <path d="M147.0 93.6 L133.0 148.4" fill="none"/>
+          <path d="M101.9 110.4 L124.1 149.6" fill="none"/>
+          <path d="M293.4 96.2 L324.6 85.8" fill="none"/>
+          <path d="M333.0 93.6 L319.0 148.4" fill="none"/>
+          <path d="M287.9 110.4 L310.1 149.6" fill="none"/>
+          <circle cx="96" cy="100" r="9" fill="#DBE6FB"/>
+          <circle cx="150" cy="82" r="9" fill="#DBE6FB"/>
+          <circle cx="130" cy="160" r="9" fill="#DBE6FB"/>
+          <circle cx="282" cy="100" r="9" fill="#DBE6FB"/>
+          <circle cx="336" cy="82" r="9" fill="#DBE6FB"/>
+          <circle cx="316" cy="160" r="9" fill="#DBE6FB"/>
+          <circle cx="214" cy="250" r="9" fill="#FEF2F2"/>
+          <path d="M206 243 L140 170" fill="none" stroke-dasharray="6 5"/>
+          <path d="M222 243 L306 170" fill="none" stroke-dasharray="6 5"/>
+          <path d="M424 134 L480 134" marker-end="url(#a4cAr)"/>
+          <path d="M500 56 L660 56 L660 214 L500 214 Z" fill="none" stroke-dasharray="6 5" stroke="#1D4ED8"/>
+          <path d="M680 56 L840 56 L840 214 L680 214 Z" fill="none" stroke-dasharray="6 5" stroke="#1D4ED8"/>
+          <path d="M555.5 96.7 L594.5 85.3" fill="none"/>
+          <path d="M602.7 93.5 L587.3 148.5" fill="none"/>
+          <path d="M550.7 110.0 L577.3 150.0" fill="none"/>
+          <path d="M735.5 96.7 L774.5 85.3" fill="none"/>
+          <path d="M782.7 93.5 L767.3 148.5" fill="none"/>
+          <path d="M730.7 110.0 L757.3 150.0" fill="none"/>
+          <circle cx="544" cy="100" r="9" fill="#CFF4F8"/>
+          <circle cx="606" cy="82" r="9" fill="#CFF4F8"/>
+          <circle cx="584" cy="160" r="9" fill="#CFF4F8"/>
+          <circle cx="724" cy="100" r="9" fill="#CFF4F8"/>
+          <circle cx="786" cy="82" r="9" fill="#CFF4F8"/>
+          <circle cx="764" cy="160" r="9" fill="#CFF4F8"/>
+        </g>
+        <text class="a4cR" x="30" y="30">LOUVAIN CAN LEAVE A COMMUNITY IN PIECES</text>
+        <text class="a4cS" x="236" y="256">the bridge moved out</text>
+        <text class="a4cB" x="500" y="30">LEIDEN CHECKS EACH ONE IS CONNECTED</text>
+        <text class="a4cN" x="30" y="286">Schematic, after Traag, Waltman and van Eck, 2019.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a group whose pieces do not touch is not a group</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Louvain or Leiden<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>People disagree here.</strong> The authors of Leiden found that "the Louvain algorithm may yield arbitrarily badly connected communities." In their tests, "up to 25% of the communities are badly connected and up to 16% are disconnected." They built Leiden to fix this, so they report on their own method. NetworkX now says: "Leiden ensures that the communities are well connected whereas Louvain does not."</p><p>Louvain remains the most used, and on many graphs both give the same groups. Leiden is native in NetworkX from version 3.7, and it scores groups by a different measure by default, so its resolution of 1 is not the same as Louvain's.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Four checks before a group goes to a person<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Check</th><th>Question</th><th>At Quillwork</th></tr></thead>
+          <tbody>
+            <tr><td>What holds it</td><td>Which shared things make the links?</td><td>Ring 1: one payout account and two devices</td></tr>
+            <tr><td>Size</td><td>Is it bigger than any ring you have seen?</td><td>Over 15: probably a public place</td></tr>
+            <tr><td>Stability</td><td>Does it stay with another seed or resolution?</td><td>Seeds 0, 1 and 2 agree</td></tr>
+            <tr><td>Honest reason</td><td>Could a household, shop or library explain it?</td><td>The stall: six accounts, one shop phone</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>No method is best for every task<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Peel, Larremore and Clauset proved that "there can be no algorithm that is optimal for all possible community detection tasks." They also showed that labels people attach, such as a known fraud ring, "are not the same as ground truth".</p><p>For fraud work, that means testing a method on your own data, against rings you have already confirmed, and with honest groups in the test. The exercise below does exactly that on a small scale.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Groups that were not groups.</strong> In 2019, Vincent Traag, Ludo Waltman and Nees Jan van Eck at Leiden University looked closely at the communities Louvain returns. They found that some of them fall apart: the accounts inside have no path between them that stays inside the community. In their tests, up to 16% of the communities were disconnected. They designed a new method that checks and repairs this, and named it after their university.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The Ring Hunt</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">First pass the bar in the exercise. Then run the same hunt in Python, write your design down, and explain one flagged group to a partner.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: pass the bar in the exercise, run the starter with two seeds, write the design with its numbers, and explain one flagged group to a partner.">
+        <defs>
+          <filter id="a4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4dB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a4dI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a4dL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a4dN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a4dS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a4dSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M71.4 56.3 L98.6 47.7" fill="none"/>
+          <path d="M107.3 55.7 L98.7 92.3" fill="none"/>
+          <path d="M67.6 69.3 L88.4 94.7" fill="none"/>
+          <path d="M108.0 103.1 L138.0 100.9" fill="none"/>
+          <circle cx="60" cy="60" r="9" fill="#CFF4F8"/>
+          <circle cx="110" cy="44" r="9" fill="#CFF4F8"/>
+          <circle cx="96" cy="104" r="9" fill="#CFF4F8"/>
+          <circle cx="150" cy="100" r="9" fill="#DBE6FB"/>
+          <path d="M186 74 L226 74" marker-end="url(#a4dAr)"/>
+          <rect x="246" y="36" width="110" height="76" rx="8" fill="#DBE6FB"/><path d="M246 54 L356 54"/><circle cx="257" cy="45" r="2"/><circle cx="266" cy="45" r="2"/>
+          <path d="M374 74 L414 74" marker-end="url(#a4dAr)"/>
+          <path d="M440 28 L494 28 L510 44 L510 116 L440 116 Z" fill="#DBE6FB"/><path d="M494 28 L494 44 L510 44"/><path d="M452 58 L498 58" stroke="#4A5672" stroke-width="1.4"/><path d="M452 71 L484 71" stroke="#4A5672" stroke-width="1.4"/><path d="M452 84 L498 84" stroke="#4A5672" stroke-width="1.4"/><path d="M452 97 L484 97" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M530 74 L570 74" marker-end="url(#a4dAr)"/>
+          <g transform="translate(596 40) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M662 28 L812 28 Q822 28 822 38 L822 58 Q822 68 812 68 L690 68 L672 82 L674 68 L662 68 Q652 68 652 58 L652 38 Q652 28 662 28 Z" fill="#FFFFFF"/>
+        </g>
+        <text class="a4dB" x="105" y="166" text-anchor="middle">Pass the bar</text>
+        <text class="a4dS" x="105" y="184" text-anchor="middle">8 min</text>
+        <text class="a4dL" x="301" y="166" text-anchor="middle">Run the starter</text>
+        <text class="a4dS" x="301" y="184" text-anchor="middle">5 min</text>
+        <text class="a4dL" x="475" y="166" text-anchor="middle">Write the design</text>
+        <text class="a4dS" x="475" y="184" text-anchor="middle">6 min</text>
+        <text class="a4dI" x="664" y="52.0">Why is this a ring?</text>
+        <text class="a4dL" x="700" y="166" text-anchor="middle">Explain one</text>
+        <text class="a4dS" x="700" y="184" text-anchor="middle">3 min</text>
+        <text class="a4dN" x="30" y="222">A group you cannot explain should not reach the fraud team.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - pass the bar, run it, write it, explain it</figcaption>
+    </figure>
+
+    <div id="gra-bench" data-mode="full"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Pass the bar.</strong> Eight minutes. Before you click, guess which links and which method will win. Change one setting at a time. Find a design that catches at least 27 of the 36 fraud accounts, with at least 6 in 10 of the queue being fraud. Then find the best one.</p>
+        <div class="prompt-box good"><span class="label">★ What passes, after you have tried</span>8 of the 105 designs pass. All use a queue of 40.
+
+Links             Method                     Caught  Precision
+device + payout   Louvain                     34/36    85%
+all three         Louvain                     30/36    75%
+payout only       degree, group or Louvain    27/36    68%
+phone + payout    degree, group or Louvain    27/36    68%
+
+Payout links alone miss ring 4 (mules on one device).
+Adding devices brings in the library, and only Louvain
+splits it off. PageRank and betweenness never pass.
+A queue of 20 cannot pass: it holds at most 20 of 36.
+A queue of 60 cannot pass: at most 36 of 60 are fraud.</div>
+      </div>
+      <div class="step">
+        <p><strong>Run the starter.</strong> Five minutes. In <a href="https://github.com/phoebefu6/learn-graph-analytics-with-phoebe/tree/main/starter">the starter</a>, run <code>make_data.py</code>, then <code>hunt.py</code> with your best design and two different seeds. If you have NetworkX 3.7 or newer, try <code>--method leiden</code> too. On paper: write down which numbers you expect before you run.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork, device and payout, Louvain, queue 40</span>400 accounts, 430 links (device,payout), method louvain, queue 40
+caught 34 of 36 fraud accounts: recall 94%
+queue that is fraud: precision 85%   at random: 9%
+in the queue: honest 6, ring 1 6, ring 2 6, ring 3 6,
+              ring 4 5, ring 5 6, ring 6 5
+
+Seeds 1, 2 and 3 give the same result here.
+A bigger, messier graph will not be so kind.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the design.</strong> Six minutes. One line each, with a number where there can be one. This is what you would hand to the fraud team.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork's ring-hunt design</span>Links       same device, same payout account
+            (not phone: the market stall shares one)
+Method      Louvain, resolution 1, seed fixed;
+            three seeds must agree
+Public      a group over 15 accounts is a public place
+Queue       40 accounts a day for 2 fraud analysts
+Result      34 of 36 caught, 85% of the queue is fraud,
+            against a base rate of 9%
+Misses      one mule and one chain member who sit
+            in the library community
+Check       every group: what holds it, size, seeds,
+            honest reason</div>
+      </div>
+      <div class="step">
+        <p><strong>Explain one.</strong> Three minutes. Pick one flagged group. A partner plays the fraud analyst and asks why it is a ring. Answer only with the shared things that link it. If you cannot, it should not be in the queue.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A design that hopes</span>We run community detection on all the data
+and send the biggest groups to the fraud team.
+
+Which links? Which method and which seed?
+How big is too big? How many can the team check?
+How much of the queue will be fraud?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Run a community method on your own graph from session 2, with three seeds. Note which groups stay the same.</li>
+      <li>For the three biggest groups, write what holds each one together, and whether an honest reason explains it.</li>
+      <li>If you have confirmed cases, count how many fall in flagged groups, and how big the groups are. That is your first precision and recall.</li>
+      <li>Note any group that a person already knew about. Session 5 shows why those make tests look better than they are.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Connected groups put two rings inside a group of 34 with a library computer. What is the best next step?</p>
+      <button class="qopt" type="button">A · Lower the size cap, so the group of 34 is ranked again</button>
+      <button class="qopt" type="button">B · Remove the library computer's links from the data by hand</button>
+      <button class="qopt" type="button">C · Use a community method, so the few bridges do not join them</button>
+      <button class="qopt" type="button">D · Rank the group's accounts by betweenness, to find the bridges</button>
+      <p class="qwhy">A community method separates groups that are joined by only a few links. Removing data by hand hides the problem, and raising or lowering the cap only changes which crowd is ranked.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Louvain gives different groups with seed 1 and seed 7. What does that tell you?</p>
+      <button class="qopt" type="button">A · Those groups are not stable, so check them before acting</button>
+      <button class="qopt" type="button">B · Seed 1 is right, because it was the first one you ran</button>
+      <button class="qopt" type="button">C · The graph has an error, because results should not change</button>
+      <button class="qopt" type="button">D · Louvain is broken, so switch to connected groups for good</button>
+      <p class="qwhy">Louvain visits nodes in a random order, and the NetworkX guide says this can change the result. Groups that move with the seed are weak evidence. Groups that stay are stronger.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · A colleague says the community method found 40 rings, so there are 40 rings. What do you answer?</p>
+      <button class="qopt" type="button">A · Agree, because modularity measures how real a group is</button>
+      <button class="qopt" type="button">B · Agree, if the method was Leiden rather than Louvain</button>
+      <button class="qopt" type="button">C · Disagree, because community methods cannot find rings</button>
+      <button class="qopt" type="button">D · Disagree: they are 40 leads, and each needs a check</button>
+      <p class="qwhy">Community methods return groups in any graph, including honest households and shops. Peel and others showed that no method is best for every task. A group becomes a ring when a person has checked what holds it together.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Connected components; Louvain resolution and random order; Leiden native in 3.7</span><span class="note">NetworkX 3.7 documentation and release notes, read 18 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Louvain: a heuristic based on modularity; 118 million nodes in 152 minutes</span><span class="note">Blondel and others, Journal of Statistical Mechanics, 2008</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Up to 25% badly connected and up to 16% disconnected</span><span class="note">Traag, Waltman and van Eck, Scientific Reports, 2019. The authors created Leiden</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The resolution limit of modularity</span><span class="note">Fortunato and Barthelemy, PNAS, 2007</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">No algorithm is best for all community tasks; labels are not ground truth</span><span class="note">Peel, Larremore and Clauset, Science Advances, 2017</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">All 105 designs</span><span class="note">Calculated in the page by written rules. A separate Python program, and NetworkX itself, give the same results</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Quillwork and its stories</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Connected first</b><span>No settings, but one link joins too much.</span></div>
+      <div class="cheat-item"><b>Size has a ceiling</b><span>Far bigger than any ring: a public place.</span></div>
+      <div class="cheat-item"><b>Communities</b><span>More links inside than chance gives.</span></div>
+      <div class="cheat-item"><b>Fix the seed</b><span>Then check that other seeds agree.</span></div>
+      <div class="cheat-item"><b>Louvain or Leiden</b><span>Leiden keeps every group connected.</span></div>
+      <div class="cheat-item"><b>A lead, not a verdict</b><span>Explain what holds the group.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The rings you know are found. Session 5 turns to the next link and to features for a model, and shows how a test can leak the answer.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 4 of 6 · learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a3-four-ways-to-be-important.html">← Prev: Four ways to be important</a> &nbsp;·&nbsp; <a href="a5-predict-the-next-link.html">Next: Predict the next link, feed the model →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/ring-data.js?v=1"></script>
+<script src="../assets/ring-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

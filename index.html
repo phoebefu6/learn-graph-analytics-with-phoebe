@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Six hands-on sessions on graph and network analytics: build a graph from tables, rank what matters, find fraud rings with community methods, and test the result honestly. Free, by Phoebe Fu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Learn Graph &amp; Network Analytics with Phoebe">
+<meta property="og:description" content="Find the answers that live in the links: centrality, communities, link prediction and fraud rings, computed in your browser. Six hands-on sessions.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learn Graph &amp; Network Analytics with Phoebe">
+<meta name="twitter:description" content="Find the answers that live in the links: centrality, communities, link prediction and fraud rings, computed in your browser. Six hands-on sessions.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Graph &amp; Network Analytics with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo-deep); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo-deep); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg, #fff, var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+  main.wrap { padding-top: 2rem; }
+  main .section table a { color: #1D4ED8; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Data Science</div>
+    <h1>Graph &amp; <span class="accent">Network Analytics</span></h1>
+    <p class="sub">For data analysts and data scientists. Some answers are not in any row: they sit in what records share. Learn to turn tables into a graph, rank what matters, find groups such as fraud rings, predict the next link, and check every result against how rare the thing you hunt really is. Light code, and every exercise also works on paper.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="6">6</b><span>sessions</span></div>
+      <div class="stat"><b data-count="105">105</b><span>ways to hunt the rings</span></div>
+      <div class="stat"><b data-count="8">8</b><span>of them pass the bar</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>The six sessions 🧾</h2>
+      <p class="plede">Each session ends with one page for your own data. The worked example is a second-hand marketplace where six fraud rings hide among 400 seller accounts.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/a1-when-the-answer-is-in-the-links.html" style="--diff:#34D399">
+        <span class="cicon">🔗</span>
+        <span class="cnum">Session 1</span>
+        <h3>When the answer is in the links</h3>
+        <p>See why some answers live in the links between records, and write the questions only a graph can answer.</p>
+      </a>
+      <a class="course-card" href="courses/a2-build-the-graph-from-tables.html" style="--diff:#34D399">
+        <span class="cicon">🧱</span>
+        <span class="cnum">Session 2</span>
+        <h3>Build the graph from tables</h3>
+        <p>Build the graph from tables, and decide which shared things count as a link.</p>
+      </a>
+      <a class="course-card" href="courses/a3-four-ways-to-be-important.html" style="--diff:#FBBF24">
+        <span class="cicon">⭐</span>
+        <span class="cnum">Session 3</span>
+        <h3>Four ways to be important</h3>
+        <p>Degree, PageRank, betweenness and closeness: what each measures, and when each misleads.</p>
+      </a>
+      <a class="course-card" href="courses/a4-find-the-rings.html" style="--diff:#FBBF24">
+        <span class="cicon">🕸️</span>
+        <span class="cnum">Session 4</span>
+        <h3>Find the rings</h3>
+        <p>Find groups: connected groups, Louvain and Leiden communities, and how to check a group.</p>
+        <span class="meta"><span class="pill amber">the main exercise</span></span>
+      </a>
+      <a class="course-card" href="courses/a5-predict-the-next-link.html" style="--diff:#FB923C">
+        <span class="cicon">🔮</span>
+        <span class="cnum">Session 5</span>
+        <h3>Predict the next link, feed the model</h3>
+        <p>Predict the next link, turn the graph into features, and catch a test that leaks the answer.</p>
+      </a>
+      <a class="course-card" href="courses/a6-one-investigation.html" style="--diff:#FB923C">
+        <span class="cicon">🗂️</span>
+        <span class="cnum">Session 6</span>
+        <h3>One investigation, end to end</h3>
+        <p>One investigation end to end: the queue, the evidence, how sure you are, and the case file.</p>
+        <span class="meta"><span class="pill amber">final demo</span></span>
+      </a>
+    </div>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>start here</span>
+      <span><i style="background:#FBBF24"></i>building</span>
+      <span><i style="background:#FB923C"></i>checked and explained</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Bring a table of people or accounts and what they share. If you have none, use Quillwork's.</p>
+      <div class="path"><b>🌱 Graphs are new to me</b>
+        <a class="pstep" href="courses/a1-when-the-answer-is-in-the-links.html">S1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a2-build-the-graph-from-tables.html">S2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a3-four-ways-to-be-important.html">S3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-find-the-rings.html">S4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-predict-the-next-link.html">S5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-one-investigation.html">S6</a>
+        <span style="font-size:.82rem;color:var(--muted)">in order, one or two a week</span>
+      </div>
+      <div class="path"><b>🕵️ I hunt fraud or abuse</b>
+        <a class="pstep" href="courses/a1-when-the-answer-is-in-the-links.html">S1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a2-build-the-graph-from-tables.html">S2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-find-the-rings.html">S4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-one-investigation.html">S6</a>
+        <span style="font-size:.82rem;color:var(--muted)">links, rings, the case file</span>
+      </div>
+      <div class="path"><b>🤖 I build models</b>
+        <a class="pstep" href="courses/a3-four-ways-to-be-important.html">S3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-find-the-rings.html">S4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-predict-the-next-link.html">S5</a>
+        <span style="font-size:.82rem;color:var(--muted)">scores, groups, features without leakage</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Six stamps, and they live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is real here 🧾</h2>
+      <p class="plede">The marketplace is made up, and the methods and research are real. Here is which is which.</p>
+    </div>
+    <table class="clean">
+      <tr><th>What you will see</th><th>Status</th></tr>
+      <tr><td>Quillwork, its accounts, its six rings and the results</td><td>Constructed for teaching, and labelled on the pages</td></tr>
+      <tr><td>The starter: Python and NetworkX on three CSV files</td><td>Yours to keep and change. It gives the same results as the exercises. <a href="https://github.com/phoebefu6/learn-graph-analytics-with-phoebe/tree/main/starter">Read the starter</a></td></tr>
+      <tr><td>Results of the exercises</td><td>Calculated in your browser by written rules, and matched by a separate program and by NetworkX. They show how the methods behave, not how they will do on your data</td></tr>
+      <tr><td>NetworkX documentation, papers and quotes</td><td>Read at the original source on 18 December 2026</td></tr>
+    </table>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">All six sessions at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Next: <a href="https://phoebefu6.github.io/learn-knowledge-graphs-with-phoebe/">Knowledge Graphs ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Graph\nAnalytics",
+  "centerColor": "#1E3A8A",
+  "sessions": [
+    {
+      "label": "Links",
+      "href": "courses/a1-when-the-answer-is-in-the-links.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Rows and links",
+          "href": "courses/a1-when-the-answer-is-in-the-links.html"
+        },
+        {
+          "label": "Four questions",
+          "href": "courses/a1-when-the-answer-is-in-the-links.html"
+        },
+        {
+          "label": "Evidence, not proof",
+          "href": "courses/a1-when-the-answer-is-in-the-links.html"
+        }
+      ]
+    },
+    {
+      "label": "Build it",
+      "href": "courses/a2-build-the-graph-from-tables.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "From tables",
+          "href": "courses/a2-build-the-graph-from-tables.html"
+        },
+        {
+          "label": "Which links",
+          "href": "courses/a2-build-the-graph-from-tables.html"
+        },
+        {
+          "label": "Honest sharing",
+          "href": "courses/a2-build-the-graph-from-tables.html"
+        }
+      ]
+    },
+    {
+      "label": "Important",
+      "href": "courses/a3-four-ways-to-be-important.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Degree",
+          "href": "courses/a3-four-ways-to-be-important.html"
+        },
+        {
+          "label": "PageRank",
+          "href": "courses/a3-four-ways-to-be-important.html"
+        },
+        {
+          "label": "Bridges",
+          "href": "courses/a3-four-ways-to-be-important.html"
+        }
+      ]
+    },
+    {
+      "label": "Rings",
+      "href": "courses/a4-find-the-rings.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Connected groups",
+          "href": "courses/a4-find-the-rings.html"
+        },
+        {
+          "label": "Communities",
+          "href": "courses/a4-find-the-rings.html"
+        },
+        {
+          "label": "Checking",
+          "href": "courses/a4-find-the-rings.html"
+        }
+      ]
+    },
+    {
+      "label": "Next link",
+      "href": "courses/a5-predict-the-next-link.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Next link",
+          "href": "courses/a5-predict-the-next-link.html"
+        },
+        {
+          "label": "Features",
+          "href": "courses/a5-predict-the-next-link.html"
+        },
+        {
+          "label": "Leakage",
+          "href": "courses/a5-predict-the-next-link.html"
+        }
+      ]
+    },
+    {
+      "label": "Case file",
+      "href": "courses/a6-one-investigation.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "The queue",
+          "href": "courses/a6-one-investigation.html"
+        },
+        {
+          "label": "Evidence",
+          "href": "courses/a6-one-investigation.html"
+        },
+        {
+          "label": "Case file",
+          "href": "courses/a6-one-investigation.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/mindmap.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. Take one flagged fraud ring from the queue to a decision: choose a queue the team can check, write the evidence into a case file, say how sure you are, and feed confirmed cases back without leaking them into the next test.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="One investigation, end to end - learn graph analytics with phoebe">
+<meta property="og:description" content="Session 6 of 6. Take one flagged fraud ring from the queue to a decision: choose a queue the team can check, write the evidence into a case file, say how sure you are, and feed confirmed cases back without leaking them into the next test.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/courses/a6-one-investigation.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One investigation, end to end - learn graph analytics with phoebe">
+<meta name="twitter:description" content="Session 6 of 6. Take one flagged fraud ring from the queue to a decision: choose a queue the team can check, write the evidence into a case file, say how sure you are, and feed confirmed cases back without leaking them into the next test.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-graph-analytics-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Session 6 · One investigation, end to end - learn graph analytics with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-graph-analytics-with-phoebe</a> / Session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Graph &amp; Network Analytics · Session 6 of 6</div>
+    <h1>One investigation, <span class="accent">end to end</span></h1>
+    <p class="sub">Sessions 4 and 5 found the rings and tested the method honestly. Now one ring goes all the way: into a queue the fraud team can actually check, into a case file a person can follow, and into a decision someone takes.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Advanced-practical</span>
+      <span class="chip audience">Data analysts and data scientists</span>
+      <span class="chip audience">Light code, or the exercise alone</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1.6">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · The queue, the evidence, and what happens next</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: a case file for the fraud team</span>
+      <span class="a4" style="flex:1.6">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where this session sits</h2>
+    </div>
+    <p class="lede">The example is still <strong>Quillwork, a constructed second-hand marketplace</strong>: 400 seller accounts, 36 of them in six fraud rings, so the <strong>base rate</strong>, how much fraud there is at all, is 9%. Each account is a <strong>node</strong>, and a <strong>link</strong> (an edge) joins two accounts that share a device or a payout account. The <strong>degree</strong> of a node is how many links it has. A <strong>connected group</strong> holds every account you can reach through links, and a <strong>community</strong> is a group with many links inside and few going out. <strong>Precision</strong> is how much of the queue is fraud, and <strong>recall</strong> is how much of the fraud is in the queue. Quillwork, its fraud team and all results are constructed. The NetworkX documentation and the research quotes are real, read on 18 December 2026.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">🔍 Every diagram zooms</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with.</strong> A case file for the fraud team: the accounts, the shared things that link them, the path between them, the group size, whether other seeds agree, the honest reasons you ruled out, how sure you are, and the next step.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the queue</span>
+      <h2>Start from what the team can check</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A ranked list has no natural end. The end is set by people: how many accounts the fraud team can check in a day. Choose the queue from that number first, and only then ask how good it is.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: two fraud analysts and a row of case files waiting for them. Right: bars on one scale. There are 36 fraud accounts in all. Queues of 20, 40 and 60 accounts are drawn against them, with a dashed line at 40, what the two analysts can check in a day. The queue of 20 is shorter than the 36.">
+        <defs>
+          <filter id="a6aSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6aAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6aA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a6aL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a6aN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a6aS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a6aSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(110 40) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <g transform="translate(176 40) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M172 186 L172 122" marker-end="url(#a6aAr)"/>
+          <path d="M40 196 L70 196 L86 212 L86 254 L40 254 Z" fill="#DBE6FB"/><path d="M70 196 L70 212 L86 212"/><path d="M52 226 L74 226" stroke="#4A5672" stroke-width="1.4"/><path d="M52 239 L60 239" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M104 196 L134 196 L150 212 L150 254 L104 254 Z" fill="#DBE6FB"/><path d="M134 196 L134 212 L150 212"/><path d="M116 226 L138 226" stroke="#4A5672" stroke-width="1.4"/><path d="M116 239 L124 239" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M168 196 L198 196 L214 212 L214 254 L168 254 Z" fill="#DBE6FB"/><path d="M198 196 L198 212 L214 212"/><path d="M180 226 L202 226" stroke="#4A5672" stroke-width="1.4"/><path d="M180 239 L188 239" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M232 196 L262 196 L278 212 L278 254 L232 254 Z" fill="#DBE6FB"/><path d="M262 196 L262 212 L278 212"/><path d="M244 226 L266 226" stroke="#4A5672" stroke-width="1.4"/><path d="M244 239 L252 239" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M296 196 L326 196 L342 212 L342 254 L296 254 Z" fill="#DBE6FB"/><path d="M326 196 L326 212 L342 212"/><path d="M308 226 L330 226" stroke="#4A5672" stroke-width="1.4"/><path d="M308 239 L316 239" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M420 40 L420 290" fill="none" stroke-dasharray="6 5"/>
+          <rect x="460" y="62" width="180" height="22" rx="6" fill="#CFF4F8"/>
+          <rect x="460" y="122" width="100" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="460" y="182" width="200" height="22" rx="6" fill="#DBE6FB"/>
+          <rect x="460" y="242" width="300" height="22" rx="6" fill="#DBE6FB"/>
+          <path d="M660 40 L660 276" fill="none" stroke-dasharray="6 5" stroke="#1D4ED8"/>
+        </g>
+        <text class="a6aS" x="236" y="70">two fraud analysts</text>
+        <text class="a6aS" x="236" y="86">40 accounts a day</text>
+        <text class="a6aS" x="176" y="280" text-anchor="middle">the queue: one case file per account</text>
+        <text class="a6aL" x="460" y="52">36 fraud accounts in all</text>
+        <text class="a6aL" x="460" y="112">a queue of 20</text>
+        <text class="a6aL" x="460" y="172">a queue of 40</text>
+        <text class="a6aL" x="460" y="232">a queue of 60</text>
+        <text class="a6aA" x="672" y="112">the team's day</text>
+        <text class="a6aN" x="30" y="306">Constructed. One account is 5 pixels wide. At random, about 9% of any queue would be fraud.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the team's day sets the queue, and a short queue cannot hold every ring</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>How many the team can check<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>At constructed Quillwork, two fraud analysts check accounts. Each check means reading orders, messages and payouts, so together they get through about 40 accounts a day. That number is the queue, the list the method hands over each morning.</p><p>A queue longer than the team's day is not a bigger result. The bottom of it is never read, and the method gets the blame for leads nobody checked.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Short queues are pure, long queues are complete<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The method ranks accounts. A short queue takes only the top, where the method is most sure, so more of it is fraud: precision is high. A long queue reaches further down, so more of the fraud is in it, and more honest accounts come in too: recall rises and precision falls.</p><p>Some limits are plain arithmetic. A queue of 20 cannot hold all 36 fraud accounts, however good the method is. In the exercise below, try each queue and watch both numbers move.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Always against the base rate<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>9% of Quillwork's accounts are fraud, so a queue picked at random would be about 9% fraud. Say every precision next to it: a queue that is 45% fraud is five times better than random, and it is still more than half honest accounts.</p><p>The same holds for recall. Catching 20 fraud accounts sounds good. It is 20 of 36, and the other 16 are still selling.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The queue nobody finished.</strong> At constructed Quillwork, the first ring hunt handed the fraud team a queue of 60 accounts a day. The two fraud analysts checked the top 40 each day and left the rest. After two weeks, the data scientist counted: every account the analysts had confirmed came from the top of the list, and the bottom 20 had never been opened. The next version of the queue was cut at 40, and the head of the fraud team signed off the number.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the evidence</span>
+      <h2>A case file a person can follow</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A flagged group is not yet evidence. Evidence is what a fraud analyst can check: which accounts, which shared things link them, the path from one to another, how big the group is, whether it stays when the seed changes, and which honest reasons were ruled out.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: a case file drawn as a page, with its fields listed beside it. Right: the group it describes. Rings 1 and 2, twelve accounts. Ring 1&#x27;s six accounts all pay out to payout account pr1, drawn as a drum; ring 2&#x27;s six pay out to pr2. Three ring 1 accounts and one ring 2 account share device dr11, drawn as a screen. The path 365, 368, 371, 376 is highlighted.">
+        <defs>
+          <filter id="a6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6bA { font: 700 11px Inter, sans-serif; fill: #1E3A8A; }
+          .a6bB { font: 800 12px Inter, sans-serif; fill: #155E75; }
+          .a6bL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a6bN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a6bS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a6bSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 52 L140 52 L156 68 L156 272 L40 272 Z" fill="#FFFFFF"/><path d="M140 52 L140 68 L156 68"/><path d="M52 82 L144 82" stroke="#4A5672" stroke-width="1.4"/><path d="M52 95 L130 95" stroke="#4A5672" stroke-width="1.4"/><path d="M52 108 L144 108" stroke="#4A5672" stroke-width="1.4"/><path d="M52 121 L130 121" stroke="#4A5672" stroke-width="1.4"/><path d="M52 134 L144 134" stroke="#4A5672" stroke-width="1.4"/><path d="M52 147 L130 147" stroke="#4A5672" stroke-width="1.4"/><path d="M52 160 L144 160" stroke="#4A5672" stroke-width="1.4"/><path d="M52 173 L130 173" stroke="#4A5672" stroke-width="1.4"/><path d="M52 186 L144 186" stroke="#4A5672" stroke-width="1.4"/><path d="M52 199 L130 199" stroke="#4A5672" stroke-width="1.4"/><path d="M52 212 L144 212" stroke="#4A5672" stroke-width="1.4"/><path d="M52 225 L130 225" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M518 181 L518 199 C518 211 562 211 562 199 L562 181 Z" fill="#DBE6FB"/><ellipse cx="540.0" cy="181" rx="22.0" ry="9" fill="#FFFFFF"/>
+          <path d="M754 181 L754 199 C754 211 798 211 798 199 L798 181 Z" fill="#DBE6FB"/><ellipse cx="776.0" cy="181" rx="22.0" ry="9" fill="#FFFFFF"/>
+          <rect x="644" y="44" width="48" height="34" rx="8" fill="#DBE6FB"/><path d="M644 62 L692 62"/><circle cx="655" cy="53" r="2"/><circle cx="664" cy="53" r="2"/>
+          <path d="M481.8 178.4 L514.5 184.9" fill="none"/>
+          <path d="M491.1 232.2 L520.3 207.0" fill="none"/>
+          <path d="M546.7 252.1 L542.8 215.8" fill="none"/>
+          <path d="M595.3 161.5 L563.1 178.1" fill="none"/>
+          <path d="M576.0 128.4 L553.1 167.5" fill="none"/>
+          <path d="M533.1 115.9 L537.6 164.1" fill="none"/>
+          <path d="M724.5 161.8 L753.2 177.5" fill="none"/>
+          <path d="M772.6 120.0 L774.7 164.0" fill="none"/>
+          <path d="M822.2 157.0 L797.2 174.9" fill="none"/>
+          <path d="M823.8 219.7 L798.1 203.7" fill="none"/>
+          <path d="M779.4 254.0 L777.4 216.0" fill="none"/>
+          <path d="M727.1 232.2 L756.3 207.0" fill="none"/>
+          <path d="M612.6 146.0 L654.8 82.0" fill="none"/>
+          <path d="M592.1 111.5 L647.9 75.1" fill="none"/>
+          <path d="M543.5 100.5 L645.1 69.1" fill="none"/>
+          <path d="M708.7 145.2 L678.5 83.6" fill="none"/>
+          <circle cx="470" cy="176" r="9" fill="#CFF4F8"/>
+          <circle cx="482" cy="240" r="9" fill="#DBE6FB"/>
+          <circle cx="548" cy="264" r="9" fill="#DBE6FB"/>
+          <circle cx="606" cy="156" r="9" fill="#CFF4F8"/>
+          <circle cx="582" cy="118" r="9" fill="#DBE6FB"/>
+          <circle cx="532" cy="104" r="9" fill="#DBE6FB"/>
+          <circle cx="714" cy="156" r="9" fill="#CFF4F8"/>
+          <circle cx="772" cy="108" r="9" fill="#DBE6FB"/>
+          <circle cx="832" cy="150" r="9" fill="#DBE6FB"/>
+          <circle cx="834" cy="226" r="9" fill="#DBE6FB"/>
+          <circle cx="780" cy="266" r="9" fill="#DBE6FB"/>
+          <circle cx="718" cy="240" r="9" fill="#CFF4F8"/>
+        </g>
+        <text class="a6bB" x="30" y="30">CASE FILE: RINGS 1 AND 2</text>
+        <text class="a6bL" x="176" y="64">Accounts</text>
+        <text class="a6bS" x="176" y="80">365 to 376: twelve</text>
+        <text class="a6bL" x="176" y="108">Links</text>
+        <text class="a6bS" x="176" y="124">payout pr1 and pr2</text>
+        <text class="a6bS" x="176" y="140">devices dr10, dr11, dr20, dr21</text>
+        <text class="a6bL" x="176" y="168">Path</text>
+        <text class="a6bS" x="176" y="184">365, 368, 371, 376</text>
+        <text class="a6bL" x="176" y="212">Size and seeds</text>
+        <text class="a6bS" x="176" y="228">12; seeds 0, 1, 2 agree</text>
+        <text class="a6bL" x="176" y="256">Honest reasons</text>
+        <text class="a6bS" x="176" y="272">household, library, agency: none fit</text>
+        <text class="a6bS" x="668" y="34" text-anchor="middle">device dr11</text>
+        <text class="a6bA" x="452" y="180" text-anchor="end">365</text>
+        <text class="a6bA" x="622" y="172">368</text>
+        <text class="a6bA" x="698" y="160" text-anchor="end">371</text>
+        <text class="a6bA" x="718" y="270" text-anchor="middle">376</text>
+        <text class="a6bS" x="540" y="300" text-anchor="middle">payout pr1</text>
+        <text class="a6bS" x="776" y="300" text-anchor="middle">payout pr2</text>
+        <text class="a6bN" x="30" y="328">Constructed. Only device dr11 is drawn: dr10, dr20 and dr21 also link accounts inside each ring.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every line of the case file points at something in the graph</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What goes in the case file<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <table class="clean">
+          <thead><tr><th>Field</th><th>Question it answers</th><th>Rings 1 and 2 at Quillwork</th></tr></thead>
+          <tbody>
+            <tr><td>Accounts</td><td>Who is in the group?</td><td>Accounts 365 to 376, a Louvain community of 12</td></tr>
+            <tr><td>Links</td><td>Which shared things hold it?</td><td>Payout accounts pr1 and pr2; devices dr10, dr11, dr20, dr21</td></tr>
+            <tr><td>Path</td><td>How is one account tied to another?</td><td><code>nx.shortest_path(G, 365, 376)</code>: 365, 368, 371, 376</td></tr>
+            <tr><td>Size</td><td>Is it bigger than any ring seen?</td><td>12, under the cap of 15 for a public place</td></tr>
+            <tr><td>Seeds</td><td>Does it stay with another seed?</td><td>Seeds 0, 1 and 2 give the same group</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>Honest reasons, ruled out one by one<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Write each honest reason and why it does not fit. <strong>A household</strong> has 2 or 3 accounts, and this group has 12. <strong>The library computer</strong> is not among its devices. <strong>The selling agency</strong> is the closest match: five honest accounts on one business payout account. Here there are two payout accounts, joined by device dr11, which accounts from both groups use.</p><p>The path makes that readable: 365 shares payout pr1 with 368, 368 shares device dr11 with 371, and 371 shares payout pr2 with 376. A fraud analyst can check each step in the account records.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Degree inside the case<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Degrees in this group run from 5 to 8. Account 371 has the most, 8, because it shares a device with ring 1 as well as everything inside ring 2. In session 3 terms, it is the bridge.</p><p>Note it in the case file, and do not let it decide the case alone. A high degree says where to start reading, not who is guilty.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Device aggregation at Alipay.</strong> In 2018, researchers at Ant Financial, which runs the Alipay payment platform, described a system called GEM for finding malicious accounts. It rests on what they call "two fundamental weaknesses of attackers, i.e. device aggregation and activity aggregation": many accounts on few devices, acting together. They report on their own platform's fraud, and they also warn: "It is quite common that normal accounts share the same IP address with malicious accounts". That is the case file's last field. Shared things are the evidence, and honest sharing is the reason to check it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers what happens next</span>
+      <h2>How sure you are, and what happens next</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A case file ends with a confidence and a proposed next step, and then it goes to a person. The fraud analyst checks it by hand. The head of the fraud team decides. Whatever is confirmed feeds the next model, and must not leak into the next test.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A flow. A lead from the queue goes to the fraud analyst, who checks orders, messages and money. Three decisions: freeze, watch or drop. A household is dropped with the reason written down. Frozen cases are confirmed and stored with their dates. They train the next model, and a closed door keeps them apart from the next test, which holds out whole new rings.">
+        <defs>
+          <filter id="a6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6cH { font: 800 12px Inter, sans-serif; fill: #14213D; }
+          .a6cI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a6cN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a6cS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a6cSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 60 L84 60 L100 76 L100 136 L40 136 Z" fill="#DBE6FB"/><path d="M84 60 L84 76 L100 76"/><path d="M52 90 L88 90" stroke="#4A5672" stroke-width="1.4"/><path d="M52 103 L74 103" stroke="#4A5672" stroke-width="1.4"/><path d="M52 116 L88 116" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M112 98 L152 98" marker-end="url(#a6cAr)"/>
+          <g transform="translate(166 64) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M232 30 L372 30 Q382 30 382 40 L382 60 Q382 70 372 70 L260 70 L242 84 L244 70 L232 70 Q222 70 222 60 L222 40 Q222 30 232 30 Z" fill="#FFFFFF"/>
+          <path d="M392 98 L432 98" marker-end="url(#a6cAr)"/>
+          <rect x="440" y="36" width="120" height="34" rx="10" fill="#FFFFFF"/>
+          <rect x="440" y="82" width="120" height="34" rx="10" fill="#FFFFFF"/>
+          <rect x="440" y="128" width="120" height="34" rx="10" fill="#FFFFFF"/>
+          <path d="M566 53 L640 53" marker-end="url(#a6cAr)"/>
+          <path d="M646 37 L646 73 C646 85 710 85 710 73 L710 37 Z" fill="#CFF4F8"/><ellipse cx="678.0" cy="37" rx="32.0" ry="9" fill="#FFFFFF"/>
+          <path d="M678 92 L678 218" marker-end="url(#a6cAr)"/>
+          <rect x="610" y="222" width="140" height="44" rx="10" fill="#FFFFFF"/>
+          <g transform="translate(530 206) scale(0.8)"><rect x="8" y="6" width="38" height="68" fill="#DBE6FB"/><circle cx="39" cy="42" r="2.5"/><path d="M0 74 L54 74"/></g>
+          <rect x="250" y="222" width="260" height="44" rx="10" fill="#CFF4F8"/>
+        </g>
+        <text class="a6cS" x="70" y="160" text-anchor="middle">a lead</text>
+        <text class="a6cI" x="234" y="54.0">Orders, messages, money</text>
+        <text class="a6cS" x="236" y="160" text-anchor="middle">the fraud analyst checks</text>
+        <text class="a6cH" x="500.0" y="56.5" text-anchor="middle">Freeze</text>
+        <text class="a6cH" x="500.0" y="102.5" text-anchor="middle">Watch</text>
+        <text class="a6cH" x="500.0" y="148.5" text-anchor="middle">Drop</text>
+        <text class="a6cS" x="440" y="186">a household: drop it,</text>
+        <text class="a6cS" x="440" y="202">and write down why</text>
+        <text class="a6cS" x="722" y="50">confirmed cases,</text>
+        <text class="a6cS" x="722" y="66">with their dates</text>
+        <text class="a6cH" x="680.0" y="239.5" text-anchor="middle">Train the next</text>
+        <text class="a6cH" x="680.0" y="255.5" text-anchor="middle">model</text>
+        <text class="a6cH" x="380.0" y="247.5" text-anchor="middle">Next test: whole new rings, held out</text>
+        <text class="a6cN" x="30" y="290">Constructed. The door is the rule from session 5: split by ring or by time.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - confirmed cases train the next model, never its test</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>A lead goes to a person<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Nothing is frozen because of a graph. The fraud analyst opens the case file and checks the accounts by hand, using constructed Quillwork's own records: the <strong>orders</strong> (do the same buyers keep paying the same sellers?), the <strong>messages</strong> (do the accounts write alike, or send buyers to the same outside contact?), and the <strong>money</strong> (does every payout land in the same bank account within hours?).</p><p>Then the head of the fraud team decides one of three things. <strong>Freeze</strong> the accounts. <strong>Watch</strong> them for a set time. Or <strong>drop</strong> the case, with the reason written down.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode live">Live</span>A false lead is still useful<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>At Quillwork, the honest accounts that reach the device and payout queue are the five accounts of the selling agency and members of households. All of them are false leads. Each one, once checked, adds a line to the honest reasons list: this payout account is a business, this device is a family's.</p><p>Write the reason into the data, for example a note on the device or the payout account. The next ring hunt can then skip it, and the fraud analyst does not check the same family twice.</p>
+      </div>
+    </details>
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Feeding confirmed cases back<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Confirmed cases are the best labels you will ever have. Use them to train the next model, with the date each was confirmed. Then test the next model the way <a href="a5-predict-the-next-link.html">session 5</a> showed: hold out whole rings, or everything after one date. A random split would put members of the same ring on both sides.</p><p>Research agrees the graph view is central here. A survey by Pourhabibi and others found that "Graph-based anomaly detection (GBAD) approaches are among the most popular techniques used to analyze connectivity patterns in communication networks and identify suspicious behaviors." General anomaly scoring, such as isolation forests, is taught in <a href="https://phoebefu6.github.io/learn-anomaly-detection-with-phoebe/">Anomaly Detection</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The household in the queue.</strong> At constructed Quillwork, the queue of 40 one morning held account 47. It shared a device with two other accounts, so it sat in a community of three, at the very bottom of the queue. The fraud analyst read its orders and messages: a parent and two grown-up children, selling old books from one laptop. The head of the fraud team dropped the case. The fraud analyst wrote "household" on the device record, and the next queue skipped it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>A case file for the fraud team</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">First choose the queue in the exercise. Then write a case file for one Quillwork ring, or for one group from your own data, and hand it to a partner who decides.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps: choose the queue with a dial, write the case file, add the path and how sure you are, and let a partner playing the head of the fraud team decide freeze, watch or drop.">
+        <defs>
+          <filter id="a6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="14" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6dI { font: 400 11px Inter, sans-serif; fill: #14213D; }
+          .a6dL { font: 600 12px Inter, sans-serif; fill: #14213D; }
+          .a6dN { font: 400 12px Inter, sans-serif; fill: #4A5672; }
+          .a6dS { font: 400 11px Inter, sans-serif; fill: #4A5672; }
+        </style>
+        <g filter="url(#a6dSk)" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(70 34) scale(1.0)"><circle cx="35" cy="35" r="23" fill="#DBE6FB"/><path d="M7.8 24.8 L3.2 23.1"/><path d="M18.3 11.3 L15.5 7.2"/><path d="M34.9 6.0 L34.9 1.0"/><path d="M51.1 10.9 L53.8 6.7"/><path d="M61.9 24.2 L66.5 22.3"/><path d="M35 35 L47 19" stroke-width="3"/></g>
+          <path d="M166 70 L206 70" marker-end="url(#a6dAr)"/>
+          <path d="M226 28 L280 28 L296 44 L296 116 L226 116 Z" fill="#DBE6FB"/><path d="M280 28 L280 44 L296 44"/><path d="M238 58 L284 58" stroke="#4A5672" stroke-width="1.4"/><path d="M238 71 L270 71" stroke="#4A5672" stroke-width="1.4"/><path d="M238 84 L284 84" stroke="#4A5672" stroke-width="1.4"/><path d="M238 97 L270 97" stroke="#4A5672" stroke-width="1.4"/>
+          <path d="M326 70 L366 70" marker-end="url(#a6dAr)"/>
+          <path d="M402.7 51.4 L429.3 64.6" fill="none"/>
+          <path d="M450.7 64.6 L477.3 51.4" fill="none"/>
+          <path d="M440.0 82.0 L440.0 100.0" fill="none"/>
+          <circle cx="392" cy="46" r="9" fill="#CFF4F8"/>
+          <circle cx="440" cy="70" r="9" fill="#CFF4F8"/>
+          <circle cx="488" cy="46" r="9" fill="#CFF4F8"/>
+          <circle cx="440" cy="112" r="9" fill="#DBE6FB"/>
+          <path d="M516 70 L556 70" marker-end="url(#a6dAr)"/>
+          <g transform="translate(580 40) scale(1.0)"><circle cx="22" cy="14" r="12" fill="#DBE6FB"/><path d="M2 64 C2 40 12 32 22 32 C32 32 42 40 42 64 Z" fill="#DBE6FB"/></g>
+          <path d="M646 28 L816 28 Q826 28 826 38 L826 58 Q826 68 816 68 L674 68 L656 82 L658 68 L646 68 Q636 68 636 58 L636 38 Q636 28 646 28 Z" fill="#FFFFFF"/>
+        </g>
+        <text class="a6dL" x="105" y="166" text-anchor="middle">Choose the queue</text>
+        <text class="a6dS" x="105" y="184" text-anchor="middle">5 min</text>
+        <text class="a6dL" x="261" y="166" text-anchor="middle">Write the case file</text>
+        <text class="a6dS" x="261" y="184" text-anchor="middle">8 min</text>
+        <text class="a6dL" x="440" y="166" text-anchor="middle">Path and confidence</text>
+        <text class="a6dS" x="440" y="184" text-anchor="middle">5 min</text>
+        <text class="a6dI" x="648" y="52.0">Freeze, watch or drop?</text>
+        <text class="a6dL" x="700" y="166" text-anchor="middle">Decide</text>
+        <text class="a6dS" x="700" y="184" text-anchor="middle">4 min</text>
+        <text class="a6dN" x="30" y="222">A case file that a person cannot check should not reach the head of the fraud team.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - choose, write, weigh, decide</figcaption>
+    </figure>
+
+    <div id="gra-bench" data-mode="queue"></div>
+    <noscript><p>The exercise needs JavaScript. The figures above show its main result.</p></noscript>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Choose the queue.</strong> Five minutes. The fraud team checks 40 accounts a day. Before you click, guess how precision and recall will move as the queue grows. Try 20, 40 and 60, and write each result next to the base rate of 9%.</p>
+        <div class="prompt-box good"><span class="label">★ After you have tried: the three queues</span>Device and payout links, Louvain, seed fixed
+
+Queue  Caught   Recall  Precision  Against 9%
+20     20/36     56%     100%      every one fraud
+40     34/36     94%      85%      about 9 times
+60     34/36     94%      57%      more work, no
+                                   more fraud
+
+A queue of 20 cannot hold all 36.
+A queue of 60 adds 20 more accounts to check
+and finds no more fraud.
+40 matches the team's day and passes the bar.</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the case file.</strong> Eight minutes. Pick one flagged group: a Quillwork ring from the exercise, or a group from your own graph. In <a href="https://github.com/phoebefu6/learn-graph-analytics-with-phoebe/tree/main/starter">the starter</a>, <code>hunt.py</code> builds the graph and the queue. Write the accounts, the shared things that link them, the group size, and whether other seeds agree. On paper, use the figure above.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork, rings 1 and 2</span>Accounts   365 to 376: twelve, one Louvain
+           community
+Links      payout pr1 (365 to 370)
+           payout pr2 (371 to 376)
+           device dr11 (368, 369, 370 and 371)
+           devices dr10, dr20, dr21 inside rings
+Size       12, under the public-place cap of 15
+Seeds      0, 1 and 2 give the same group</div>
+      </div>
+      <div class="step">
+        <p><strong>Add the path, the reasons and how sure you are.</strong> Five minutes. Find the path between two accounts at opposite ends of the group with <code>nx.shortest_path</code>, and write each step as a shared thing. List the honest reasons you ruled out, and why. End with a confidence (high, medium or low) and the next step you propose.</p>
+        <div class="prompt-box good"><span class="label">★ Quillwork, rings 1 and 2, continued</span>Path        365 -pr1- 368 -dr11- 371 -pr2- 376
+Honest      household: no, 12 accounts, not 2 or 3
+reasons     library: no, d-library not used
+            agency: closest, but two payout
+            accounts joined by one device
+Confidence  high: two payout accounts, four
+            devices, stable across seeds
+Next step   freeze, after the fraud analyst checks
+            orders, messages and money</div>
+      </div>
+      <div class="step">
+        <p><strong>Decide.</strong> Four minutes. A partner plays the head of the fraud team. Hand over the case file. They may ask about any line, and then decide: freeze, watch or drop. If they ask a question the file cannot answer, add that field to your template.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">A case file nobody can act on</span>Community 17 scored high on the model.
+Please freeze all its accounts.
+
+Which accounts? What links them?
+How big is it, and does it stay with another seed?
+Could a household or a shop explain it?
+How sure are you, and compared with what?</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the six sessions</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li>Write one real case file from your own data, with every field filled in, and show it to the person who would act on it.</li>
+      <li>Agree the queue size with the team that checks it, and write it next to the precision you expect and the base rate.</li>
+      <li>Start an honest reasons list for your data: every false lead, with what it turned out to be.</li>
+      <li>Set up the next test before the next model: whole groups held out, or everything after one date.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · The fraud team can check 40 accounts a day. A colleague wants a queue of 60 to catch more fraud. What do you answer?</p>
+      <button class="qopt" type="button">A · Agree, because a longer queue always raises recall</button>
+      <button class="qopt" type="button">B · Agree, if the extra 20 are sent to another team</button>
+      <button class="qopt" type="button">C · Check first: past 40 it may add work and little fraud</button>
+      <button class="qopt" type="button">D · Disagree, because a shorter queue is always better</button>
+      <p class="qwhy">At Quillwork, going from 40 to 60 adds 20 accounts to check and catches no more fraud. And a queue longer than the team's day is never fully read.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · A case file says "community 17, degree 8, high score". What is missing for the fraud analyst?</p>
+      <button class="qopt" type="button">A · The shared things and the path that tie the accounts</button>
+      <button class="qopt" type="button">B · A higher resolution, so the community gets smaller</button>
+      <button class="qopt" type="button">C · A second model, to confirm the first model's score</button>
+      <button class="qopt" type="button">D · The PageRank of each account, to rank them again</button>
+      <p class="qwhy">A fraud analyst checks evidence in records: which device, which payout account, and how account A reaches account B. Scores say where to look. The shared things say what to check.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · Twenty confirmed ring accounts come back from the fraud team. How do you use them for the next model?</p>
+      <button class="qopt" type="button">A · Add them to the test set, so the test has more fraud</button>
+      <button class="qopt" type="button">B · Train on them, and test on whole rings or later dates</button>
+      <button class="qopt" type="button">C · Use them only as a feature: links to known fraud</button>
+      <button class="qopt" type="button">D · Mix them into a random split, so both sides have some</button>
+      <p class="qwhy">Confirmed cases are good training labels. The test must look like the future: rings the model has never seen, or accounts after a date. A random split puts members of the same ring on both sides, as session 5 showed.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">shortest_path, louvain_communities and its random order</span><span class="note">NetworkX 3.7 documentation, read 18 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Device aggregation and activity aggregation; honest accounts share IPs too</span><span class="note">Liu and others, GEM, CIKM 2018. The authors work at Ant Financial, which runs the payment platform they study</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Graph-based anomaly detection is among the most popular fraud techniques</span><span class="note">Pourhabibi and others, Decision Support Systems, 2020, abstract</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Queues of 20, 40 and 60; the case file for rings 1 and 2</span><span class="note">Calculated in the page by written rules, and checked with NetworkX</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">General anomaly scoring</span><span class="note">In the course Anomaly Detection</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Quillwork, its fraud team and their stories</span><span class="note">Constructed for teaching</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The team sets the queue</b><span>Count what people can check, then rank.</span></div>
+      <div class="cheat-item"><b>Short or long</b><span>Short: more of it is fraud. Long: more fraud in it.</span></div>
+      <div class="cheat-item"><b>Against 9%</b><span>Every precision next to the base rate.</span></div>
+      <div class="cheat-item"><b>Evidence is checkable</b><span>Shared things and a path, not a score.</span></div>
+      <div class="cheat-item"><b>Rule out honest reasons</b><span>Household, library, shop, agency.</span></div>
+      <div class="cheat-item"><b>Feed back, do not leak</b><span>Train on confirmed cases; test on new rings.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Where next</span>
+    <p>Where next: to store a graph and query it with Cypher or SPARQL, go to <a href="https://phoebefu6.github.io/learn-knowledge-graphs-with-phoebe/">Knowledge Graphs</a>. To score unusual accounts without a graph, go to <a href="https://phoebefu6.github.io/learn-anomaly-detection-with-phoebe/">Anomaly Detection</a>. To turn more of your data into honest features, go to <a href="https://phoebefu6.github.io/learn-feature-engineering-with-phoebe/">Feature Engineering</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Session 6 of 6 · learn-graph-analytics-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a5-predict-the-next-link.html">← Prev: Predict the next link, feed the model</a> &nbsp;·&nbsp; <a href="../index.html">Course home</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/ring-data.js?v=1"></script>
+<script src="../assets/ring-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
